@@ -29,7 +29,7 @@ Détails et signalement d'une faille : [SECURITY.md](SECURITY.md).
 
 ## Installation
 
-Prérequis : un serveur Linux Debian 12 ou Ubuntu 22.04 (ou plus récent), avec un accès à Internet pendant l'installation.
+Prérequis : un serveur Linux Debian 12 ou Ubuntu 22.04 (ou plus récent), avec un accès à Internet pendant l'installation. Il faut Python 3.11 ou plus : si le système a une version plus ancienne (Ubuntu 22.04 a Python 3.10), le script installe Python 3.11 tout seul.
 
 ```bash
 git clone https://github.com/Ghostechos/codexyon.git

@@ -10,7 +10,7 @@ Première version publique.
 - Mémos d'équipe avec auteur et dernier modificateur, chiffrés sur le disque (AES-256-GCM), avec 20 versions conservées.
 - Journal d'audit (fichier, journal du service, page administrateur).
 - 57 fiches de base, glossaire de 108 termes, recherche `Ctrl + K`, version téléphone installable.
-- Un seul script d'installation, au choix : service Linux (systemd durci) ou Docker (installé si besoin). Port libre proposé, port occupé refusé, changement à la mise à jour, options `--mode` et `--port`, arborescence de l'installation affichée à la fin.
+- Un seul script d'installation, au choix : service Linux (systemd durci) ou Docker (installé si besoin). Port libre proposé, port occupé refusé, changement à la mise à jour, options `--mode` et `--port`, arborescence de l'installation affichée à la fin. Python 3.11 installé automatiquement si le système a une version plus ancienne.
 
 ## Prévu
 

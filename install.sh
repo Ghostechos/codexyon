@@ -189,9 +189,37 @@ attendre() {   # attend que l'appli réponde sur le port
 # =====================================================================
 #  MODE 1 : service Linux (systemd)
 # =====================================================================
+# Python 3.11 ou plus : celui du système s'il convient, sinon python3.13 / 3.12 / 3.11, sinon on l'installe
+trouver_python() {
+  local p
+  for p in python3 python3.13 python3.12 python3.11; do
+    command -v "$p" >/dev/null && "$p" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null && { echo "$p"; return 0; }
+  done
+  return 1
+}
+preparer_python() {
+  if ! PY="$(trouver_python)"; then
+    info "Python $(python3 -c 'import platform;print(platform.python_version())') est trop ancien : il faut Python 3.11 ou plus. Installation de Python 3.11…"
+    apt-get update -qq
+    if apt-cache show python3.11-venv >/dev/null 2>&1; then
+      apt-get install -y -qq python3.11 python3.11-venv >/dev/null || stop "l'installation de Python 3.11 a échoué"
+      PY=python3.11
+    else
+      stop "Python 3.11 n'est pas disponible dans les paquets de ce système.
+   Deux solutions : mettre le système à jour (Debian 12, Ubuntu 24.04), ou installer en Docker :
+   sudo bash install.sh --mode docker"
+    fi
+  fi
+  if ! "$PY" -c "import ensurepip, venv" 2>/dev/null; then   # module venv absent (paquet séparé sur Debian/Ubuntu)
+    local paquet="$PY-venv"; [[ "$PY" == python3 ]] && paquet=python3-venv
+    apt-get update -qq; apt-get install -y -qq "$paquet" >/dev/null || stop "impossible d'installer $paquet"
+  fi
+  ok "$("$PY" -c 'import platform;print("Python", platform.python_version())')"
+}
+
 installer_systeme() {
   etape "Paquets et compte dédié"
-  python3 -c "import ensurepip" 2>/dev/null || { apt-get update -qq && apt-get install -y -qq python3-venv >/dev/null; }
+  preparer_python
   id "$COMPTE" >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin "$COMPTE"
   install -d -o root -g "$COMPTE" -m 750 "$ETC"
   install -d -o "$COMPTE" -g "$COMPTE" -m 700 "$DATA"
@@ -203,9 +231,13 @@ installer_systeme() {
   find "$APP/app.nouveau" -name '__pycache__' -prune -exec rm -rf {} +
   rm -rf "$APP/app.ancien"; [[ -d "$APP/app" ]] && mv "$APP/app" "$APP/app.ancien"
   mv "$APP/app.nouveau" "$APP/app"; chown -R root:root "$APP/app"; chmod -R a+rX,go-w "$APP/app"
-  [[ -x "$APP/venv/bin/python" ]] || python3 -m venv "$APP/venv"
+  # environnement Python : recréé s'il a été fait avec une version trop ancienne (ex. installation précédente ratée)
+  if [[ -x "$APP/venv/bin/python" ]] && ! "$APP/venv/bin/python" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
+    rm -rf "$APP/venv"
+  fi
+  [[ -x "$APP/venv/bin/python" ]] || "$PY" -m venv "$APP/venv"
   "$APP/venv/bin/pip" install -q --upgrade pip >/dev/null
-  "$APP/venv/bin/pip" install -q -r "$SRC/requirements.txt"
+  "$APP/venv/bin/pip" install -q -r "$SRC/requirements.txt" || stop "l'installation des dépendances Python a échoué (le serveur a-t-il accès à Internet ?)"
   ok "Application et dépendances Python installées"
 
   etape "Fichiers de configuration"

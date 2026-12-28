@@ -1,0 +1,14 @@
+# Fins de ligne Linux (LF) pour tout le texte, même si le dépôt est cloné sous Windows :
+# un install.sh en CRLF ne fonctionne pas sous Linux.
+* text=auto eol=lf
+*.sh  text eol=lf
+*.py  text eol=lf
+
+# Fichiers binaires : jamais modifiés
+*.png   binary
+*.jpg   binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.zip   binary

@@ -1,0 +1,28 @@
+{
+  "nom": "Codexyon",
+  "couleur": "#7ea6ff",
+  "hote": "0.0.0.0",
+  "port": 8086,
+  "donnees": "/var/lib/codexyon",
+  "fichier_cle": "/etc/codexyon/cle-donnees",
+  "reseaux_autorises": [
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "127.0.0.0/8",
+    "::1/128",
+    "fc00::/7"
+  ],
+  "proxys_de_confiance": [],
+  "cookie_securise": false,
+  "session_duree_heures": 8,
+  "session_inactivite_minutes": 30,
+  "essais_max": 5,
+  "blocage_minutes": 5,
+  "admin_principal": {
+    "identifiant": "admin"
+  },
+  "mots_de_passe": {
+    "longueur_min": 12
+  }
+}

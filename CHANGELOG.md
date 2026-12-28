@@ -1,0 +1,19 @@
+# Journal des versions
+
+## 1.0.0 — 2026-12-28
+
+Première version publique.
+
+- Nom, initiale et couleur de l'application configurables.
+- Comptes propres à l'application : un compte administrateur principal créé à l'installation, puis un panneau Utilisateurs pour créer les comptes (mot de passe temporaire à changer à la première connexion), changer leur rôle, les désactiver, les réinitialiser et les supprimer.
+- Rôles lecteur, rédacteur et administrateur.
+- Mémos d'équipe avec auteur et dernier modificateur, chiffrés sur le disque (AES-256-GCM), avec 20 versions conservées.
+- Journal d'audit (fichier, journal du service, page administrateur).
+- 57 fiches de base, glossaire de 108 termes, recherche `Ctrl + K`, version téléphone installable.
+- Un seul script d'installation, au choix : service Linux (systemd durci) ou Docker (installé si besoin). Port libre proposé, port occupé refusé, changement à la mise à jour, options `--mode` et `--port`, arborescence de l'installation affichée à la fin.
+
+## Prévu
+
+- Stockage PostgreSQL pour les grosses équipes.
+- Changement automatisé de la clé de données.
+- Historique des versions d'un mémo dans l'interface.

@@ -1,0 +1,21 @@
+# Le plus simple :  sudo bash install.sh  (choix 2 : Docker) prépare tout.
+# À la main :       cp config.example.json config/config.json && cp .env.example .env  (puis les remplir)
+#                   sudo chown -R 10001:10001 config data && docker compose up -d --build
+services:
+  codexyon:
+    build: .
+    container_name: codexyon
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${CODEX_PORT:-8086}:8086"   # port du serveur : CODEX_PORT dans .env
+    volumes:
+      - ./config:/config        # config.json + clé de données (à sauvegarder à part)
+      - ./data:/data            # mémos chiffrés + journal d'audit
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

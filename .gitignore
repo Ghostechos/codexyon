@@ -1,0 +1,20 @@
+# Secrets et données : ne jamais publier
+.env
+cle-donnees
+config/*
+!config/.gitkeep
+data/*
+!data/.gitkeep
+*.enc
+*.enc.*
+audit.log
+admin.json
+utilisateurs.json
+
+# Construction et environnement
+build/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

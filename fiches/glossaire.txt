@@ -1,108 +1,11 @@
-AAA :: Authentication, Authorization, Accounting : qui es-tu, qu'as-tu le droit de faire, qu'as-tu fait. Base de RADIUS et TACACS+.
-ACL :: Access Control List : liste de règles qui autorisent ou refusent un accès (fichiers, routeurs, pare-feu). :: linux-droits
-Active Directory :: Annuaire Microsoft qui gère comptes, groupes, ordinateurs et stratégies d'un domaine Windows. :: win-ad
-AGDLP :: Méthode AD : comptes dans des groupes Globaux, eux-mêmes dans des groupes de Domaine Local qui portent les Permissions. :: win-ad
-ANSSI :: Agence nationale de la sécurité des systèmes d'information : publie guides de durcissement et alertes (CERT-FR).
-APIPA :: Adresse 169.254.x.x qu'un poste se donne quand il ne reçoit pas de DHCP. :: net-dhcp
-APT (attaque) :: Advanced Persistent Threat : attaquant organisé qui reste longtemps et discrètement dans un réseau.
-ARP :: Protocole qui trouve l'adresse MAC correspondant à une IP sur le réseau local. :: net-osi
-Bastion :: Machine durcie et surveillée par laquelle passent tous les accès d'administration.
-BGP :: Border Gateway Protocol : protocole de routage entre opérateurs, celui qui fait tenir Internet.
-BitLocker :: Chiffrement de disque intégré à Windows. :: sec-windows
-Bonding / LACP :: Agrégation de plusieurs liens réseau en un seul, pour le débit et la redondance.
-C2 :: Command and Control : serveur par lequel un attaquant pilote les machines infectées.
-CA (autorité de certification) :: Entité qui signe les certificats et en garantit l'identité. :: sec-tls
-CERT / CSIRT :: Équipe de réponse aux incidents de sécurité. CERT-FR pour la France.
-CIDR :: Notation « /24 » qui donne la taille d'un réseau. :: net-ipv4
-CIS Benchmarks :: Guides de configuration sécurisée du Center for Internet Security, par système et logiciel.
-CNIL :: Autorité française de protection des données personnelles, à notifier en cas de fuite de données.
-Cron :: Planificateur de tâches sous Linux. :: linux-planif
-CVE :: Identifiant public d'une vulnérabilité. :: sec-vulns
-CVSS :: Note de gravité d'une vulnérabilité, de 0 à 10. :: sec-vulns
-DHCP :: Protocole qui distribue automatiquement les IP et réglages réseau. :: net-dhcp
-DKIM :: Signature cryptographique des mails envoyés par un domaine. :: net-dns
-DMARC :: Politique qui dit quoi faire des mails qui échouent SPF/DKIM. :: net-dns
-DMZ :: Zone réseau isolée qui héberge les serveurs exposés à Internet.
-DNS :: Service qui traduit les noms en adresses IP. :: net-dns
-Docker :: Outil qui fait tourner des applications dans des conteneurs isolés. :: docker-base
-DORA :: Discover, Offer, Request, Ack : les 4 messages du DHCP. :: net-dhcp
-EDR :: Endpoint Detection and Response : antivirus nouvelle génération qui surveille le comportement et peut isoler un poste.
-EPSS :: Probabilité qu'une vulnérabilité soit exploitée dans les 30 jours. :: sec-vulns
-Fail2ban :: Outil qui bannit les IP après trop d'échecs de connexion. :: sec-fail2ban
-FQDN :: Nom de domaine complet, ex. srv01.corp.local.
-FSMO :: Les 5 rôles spéciaux tenus par des contrôleurs de domaine AD. :: win-ad
-fstab :: Fichier Linux qui liste les montages au démarrage. :: linux-disques
-GPO :: Stratégie de groupe : réglages appliqués automatiquement aux postes et utilisateurs AD. :: win-gpo
-gMSA :: Compte de service géré par l'AD, au mot de passe changé automatiquement. :: sec-mdp
-Hardening :: Durcissement : réduire la surface d'attaque d'un système. :: sec-linux
-HA :: Haute disponibilité : le service continue si un composant tombe.
-HSTS :: En-tête qui oblige le navigateur à toujours utiliser HTTPS. :: web-nginx
-Hyperviseur :: Logiciel qui fait tourner des machines virtuelles (Proxmox, Hyper-V, ESXi). :: proxmox
-IDS / IPS :: Système de détection / prévention d'intrusion (Suricata, Snort).
-IOC :: Indicator of Compromise : trace d'une attaque (IP, hash, nom de fichier, domaine).
-IPsec :: Ensemble de protocoles pour chiffrer les échanges IP, souvent pour les VPN site à site.
-Kerberos :: Protocole d'authentification par tickets utilisé par Active Directory.
-KEV :: Liste de la CISA des vulnérabilités réellement exploitées. :: sec-vulns
-LAPS :: Solution Microsoft qui donne à chaque poste un mot de passe administrateur local unique. :: sec-windows
-LDAP :: Protocole d'accès aux annuaires (port 389, LDAPS 636).
-LLMNR :: Résolution de noms Windows de secours, souvent exploitée par les attaquants ; à désactiver. :: sec-windows
-LVM :: Gestionnaire de volumes Linux : agrandir et déplacer des volumes à chaud. :: linux-disques
-LXC :: Conteneurs système Linux, utilisés par Proxmox. :: proxmox
-MAC (adresse) :: Identifiant matériel d'une carte réseau, couche 2.
-MFA :: Authentification multifacteur. :: sec-mdp
-MITRE ATT&CK :: Base de connaissances des techniques d'attaque, utilisée pour la détection.
-MTU :: Taille maximale d'un paquet sur un lien (1500 octets en Ethernet). :: net-diag
-NAT :: Traduction d'adresses : plusieurs IP privées sortent avec une seule IP publique.
-NFS :: Partage de fichiers réseau entre machines Unix/Linux. :: sto-nfs
-NIS2 :: Directive européenne qui impose des mesures de cybersécurité à de nombreuses entités.
-nftables :: Pare-feu moderne du noyau Linux, successeur d'iptables. :: sec-pare-feu
-NTP :: Protocole de synchronisation de l'heure. Indispensable pour Kerberos et les journaux.
-OSI :: Modèle en 7 couches pour décrire un réseau. :: net-osi
-OSPF :: Protocole de routage dynamique à état de liens. :: net-routage
-OU :: Unité d'organisation : dossier de l'AD pour ranger objets et lier des GPO. :: win-gpo
-OWASP :: Projet de référence sur la sécurité des applications web (Top 10).
-PAM :: Pluggable Authentication Modules (Linux) ; aussi Privileged Access Management.
-Patch Tuesday :: Publication mensuelle des correctifs Microsoft, le deuxième mardi du mois. :: sec-vulns
-Pentest :: Test d'intrusion autorisé. :: sec-legal
-Phishing :: Hameçonnage : faux mail ou faux site pour voler des identifiants.
-PKI :: Infrastructure à clés publiques : autorités et certificats d'une organisation. :: sec-tls
-PowerShell :: Shell et langage de script de Microsoft. :: win-powershell
-Proxmox :: Hyperviseur open source basé sur Debian. :: proxmox
-PXE :: Démarrage d'un poste par le réseau, pour installer un système.
-QoS :: Qualité de service : priorité à certains flux (voix, vidéo).
-RADIUS :: Protocole d'authentification centralisée (Wi-Fi entreprise, VPN, 802.1X).
-RAID :: Regroupement de disques pour la tolérance aux pannes ou la performance. :: sto-raid
-Ransomware :: Logiciel qui chiffre les données et réclame une rançon. :: sec-incident
-RDP :: Bureau à distance Windows (port 3389). :: net-ports
-Reverse proxy :: Serveur qui reçoit les requêtes et les transmet aux applications derrière lui. :: web-nginx
-RGPD :: Règlement européen sur la protection des données personnelles. :: sec-legal
-RPO / RTO :: Perte de données acceptable / durée d'arrêt acceptable. :: sto-sauvegarde
-RSSI :: Responsable de la sécurité des systèmes d'information.
-Samba :: Implémentation libre du partage de fichiers Windows (SMB). :: sto-samba
-SAN (certificat) :: Champ du certificat qui liste les noms pour lesquels il est valide. :: sec-tls
-SELinux / AppArmor :: Contrôle d'accès obligatoire sous Linux, qui confine les programmes.
-SIEM :: Outil qui centralise et corrèle les journaux pour détecter les attaques. :: sec-wazuh
-SLAAC :: Configuration automatique d'adresse IPv6. :: net-ipv6
-SMART :: Autodiagnostic des disques durs et SSD. :: linux-disques
-SMB :: Protocole de partage de fichiers Windows (port 445). :: win-partages
-SNMP :: Protocole de supervision des équipements réseau. Utiliser la v3.
-SOC :: Security Operations Center : équipe qui surveille la sécurité en continu.
-SPF :: Enregistrement DNS qui liste les serveurs autorisés à envoyer les mails d'un domaine. :: net-dns
-SSH :: Accès distant chiffré en ligne de commande. :: linux-ssh
-STP :: Spanning Tree Protocol : évite les boucles entre switchs. :: net-vlan
-Sysmon :: Outil Microsoft qui journalise en détail l'activité d'un poste Windows. :: sec-windows
-systemd :: Gestionnaire de démarrage et de services de la plupart des Linux. :: linux-systemd
-TCP / UDP :: Protocoles de transport : fiable et connecté / rapide sans garantie. :: net-osi
-TLS :: Protocole qui chiffre les échanges (HTTPS, LDAPS…). :: sec-tls
-TTL :: Durée de vie d'une réponse DNS en cache, ou nombre de sauts d'un paquet IP. :: net-dns
-VLAN :: Réseau logique séparé sur un même équipement. :: net-vlan
-VPN :: Tunnel chiffré pour relier des sites ou des utilisateurs distants.
-VRRP / HSRP :: Protocoles de passerelle redondante : une IP de passerelle partagée par deux routeurs.
-Wazuh :: SIEM / XDR open source. :: sec-wazuh
-WinRM :: Administration à distance Windows (PowerShell Remoting). :: win-powershell
-WireGuard :: VPN moderne, simple et rapide (UDP 51820).
-XDR :: Extension de l'EDR qui corrèle postes, réseau, messagerie et cloud.
-Zero Trust :: Approche qui ne fait confiance à aucun accès par défaut, même depuis le réseau interne.
-0-day :: Vulnérabilité exploitée avant qu'un correctif existe.
-802.1Q :: Norme de marquage des VLAN sur un lien trunk. :: net-vlan
-802.1X :: Contrôle d'accès au réseau par authentification de chaque appareil (via RADIUS).
+DNS :: Domain Name System : traduit un nom (exemple.fr) en adresse IP. :: reseau-diagnostic
+Durcissement :: Réduire la surface d'attaque d'un système : désactiver l'inutile, restreindre les accès, mettre à jour. :: secu-durcissement
+Journal :: Fichier ou flux où un programme note ce qu'il fait ; sous systemd, on le lit avec journalctl. :: linux-services
+Markdown :: Syntaxe simple pour mettre en forme du texte (titres, listes, code) ; c'est celle des mémos. :: bien-ecrire
+Passerelle :: Le routeur par lequel une machine sort de son réseau local. :: reseau-diagnostic
+Pare-feu :: Filtre qui autorise ou bloque le trafic réseau selon des règles. :: secu-durcissement
+Port :: Numéro qui identifie un service sur une machine (22 pour SSH, 443 pour HTTPS). :: reseau-diagnostic
+Procédure :: Suite d'étapes écrites pour refaire une opération de la même façon à chaque fois. :: bien-ecrire
+SIEM :: Security Information and Event Management : centralise et analyse les journaux pour détecter les incidents.
+SSH :: Secure Shell : connexion chiffrée à distance à un serveur. :: secu-durcissement
+systemd :: Le gestionnaire de services de la plupart des distributions Linux. :: linux-services

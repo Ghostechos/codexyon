@@ -9,16 +9,11 @@ RACINE = Path(__file__).resolve().parent.parent
 FICHES = RACINE / "fiches"
 SORTIE = RACINE / "build"
 
-CATEGORIES = [
-    ("linux",    "Linux",                     "#f2b84b", "Systèmes, services, disques, réseau et SSH"),
-    ("windows",  "Windows & Active Directory", "#5ab0f0", "PowerShell, AD, GPO, DNS/DHCP, partages"),
-    ("reseau",   "Réseau",                     "#4fd1a5", "Modèles, adressage, Cisco, VLAN, routage, diagnostic"),
-    ("virtu",    "Virtualisation & conteneurs", "#b892ff", "Docker, Compose, Proxmox, Hyper-V"),
-    ("secu",     "Cybersécurité",              "#ff7a7a", "Durcissement, pare-feu, TLS, incidents, SIEM"),
-    ("stockage", "Stockage & sauvegarde",      "#7fd4e8", "3-2-1, rsync, restic, Samba, NFS, RAID"),
-    ("web",      "Services web",               "#f59ec8", "Apache, Nginx, reverse proxy, Let's Encrypt"),
-    ("scripts",  "Scripts & automatisation",   "#c3d96b", "Bash, PowerShell, Python, regex, Git"),
-    ("methodo",  "Méthodes",                   "#d9b48f", "Dépannage, changements, mise en service, documentation"),
+CATEGORIES = [   # domaines de démonstration fournis avec l'appli ; l'équipe crée les siens dans l'interface
+    ("methodo",  "Bien démarrer",  "#d9b48f", "Comment utiliser l'appli et écrire un bon mémo"),
+    ("linux",    "Linux",          "#f2b84b", "Commandes de base et services"),
+    ("reseau",   "Réseau",         "#4fd1a5", "Diagnostic d'une connexion"),
+    ("secu",     "Cybersécurité",  "#ff7a7a", "Durcissement d'un serveur"),
 ]
 
 ENTETE = re.compile(r"^=== (.+?) \| (.+?) \| (.+?) \| (.+)$", re.M)

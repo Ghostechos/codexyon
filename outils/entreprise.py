@@ -125,6 +125,7 @@ rep('''  else if(r === "mesmemos") vueMesMemos();''', '''  else if(r === "mesmem
   else if(r === "journal") vueJournal();''')
 
 exec(Path(__file__).with_name("entreprise_utilisateurs.py").read_text(encoding="utf-8"))
+exec(Path(__file__).with_name("entreprise_domaines.py").read_text(encoding="utf-8"))
 
 assert "Codexyon" not in s, [m.start() for m in re.finditer("Codexyon", s)][:5]
 assert "__NOM_APPLI__" in s and "__INITIALE__" in s

@@ -18,7 +18,7 @@ Merci de **ne pas ouvrir d'issue publique**. Utilisez « Report a vulnerability 
 
 ## Limites connues
 
-- Les **fiches de base** ne sont pas chiffrées, car c'est une documentation générique. Seuls les mémos de l'équipe le sont.
+- Les **fiches de démonstration** ne sont pas chiffrées, car c'est une documentation générique. Seuls les mémos de l'équipe le sont.
 - La clé de données est sur le serveur. Le chiffrement protège donc les **sauvegardes et les disques volés**, pas un attaquant qui contrôle déjà le serveur. Ajoutez le chiffrement du disque (LUKS) si nécessaire.
 - Les sessions sont gardées en mémoire : un redémarrage du service déconnecte tout le monde.
 - L'appli est prévue pour un réseau interne derrière HTTPS. Ne l'exposez pas directement sur Internet.

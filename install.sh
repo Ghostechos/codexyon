@@ -41,6 +41,17 @@ LARG=28
 branche() { echo -e "  ${G}$1${N}$(pad "$2" $((LARG - ${#1})))${G}${3:-}${N}"; }
 ligne_boite() { echo -e "${V}  │${N}  $(pad "$1" 52)${V}│${N}"; }
 
+# ------------------------------------------------------------- paquets, sans aucune question
+# DEBIAN_FRONTEND : pas de fenêtre de configuration. NEEDRESTART_SUSPEND : Ubuntu ne demande pas
+# quels services redémarrer et n'en redémarre aucun (Samba, SSH… continuent de tourner).
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l
+APT_MAJ=0
+paquets() {   # installe les paquets donnés, en silence ; la liste des paquets n'est rafraîchie qu'une fois
+  [[ $APT_MAJ == 1 ]] || { apt-get update -qq >/dev/null 2>&1 || true; APT_MAJ=1; }
+  apt-get install -y -qq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@" >/dev/null 2>&1
+}
+paquet_existe() { apt-cache show "$1" >/dev/null 2>&1; }
+
 # ------------------------------------------------------------- port : libre, entre 1024 et 65535
 port_occupe() {   # 0 = déjà utilisé par un autre programme
   python3 - "$1" <<'PY'
@@ -88,7 +99,7 @@ done
 SRC="$(cd "$(dirname "$0")" && pwd)"
 [[ -f "$SRC/app/main.py" ]] || stop "lance le script depuis le dossier du dépôt"
 command -v python3 >/dev/null || stop "python3 est introuvable (sudo apt install python3)"
-command -v curl >/dev/null || { apt-get update -qq && apt-get install -y -qq curl >/dev/null; }
+command -v curl >/dev/null || paquets curl || stop "impossible d'installer curl"
 
 # emplacements
 APP=/opt/codexyon; DATA=/var/lib/codexyon; ETC=/etc/codexyon      # service Linux
@@ -200,9 +211,9 @@ trouver_python() {
 preparer_python() {
   if ! PY="$(trouver_python)"; then
     info "Python $(python3 -c 'import platform;print(platform.python_version())') est trop ancien : il faut Python 3.11 ou plus. Installation de Python 3.11…"
-    apt-get update -qq
-    if apt-cache show python3.11-venv >/dev/null 2>&1; then
-      apt-get install -y -qq python3.11 python3.11-venv >/dev/null || stop "l'installation de Python 3.11 a échoué"
+    [[ $APT_MAJ == 1 ]] || { apt-get update -qq >/dev/null 2>&1 || true; APT_MAJ=1; }
+    if paquet_existe python3.11-venv; then
+      paquets python3.11 python3.11-venv || stop "l'installation de Python 3.11 a échoué"
       PY=python3.11
     else
       stop "Python 3.11 n'est pas disponible dans les paquets de ce système.
@@ -212,7 +223,7 @@ preparer_python() {
   fi
   if ! "$PY" -c "import ensurepip, venv" 2>/dev/null; then   # module venv absent (paquet séparé sur Debian/Ubuntu)
     local paquet="$PY-venv"; [[ "$PY" == python3 ]] && paquet=python3-venv
-    apt-get update -qq; apt-get install -y -qq "$paquet" >/dev/null || stop "impossible d'installer $paquet"
+    paquets "$paquet" || stop "impossible d'installer $paquet"
   fi
   ok "$("$PY" -c 'import platform;print("Python", platform.python_version())')"
 }
@@ -236,6 +247,7 @@ installer_systeme() {
     rm -rf "$APP/venv"
   fi
   [[ -x "$APP/venv/bin/python" ]] || "$PY" -m venv "$APP/venv"
+  info "Téléchargement des dépendances Python (1 à 2 minutes, rien à faire)…"
   "$APP/venv/bin/pip" install -q --upgrade pip >/dev/null
   "$APP/venv/bin/pip" install -q -r "$SRC/requirements.txt" || stop "l'installation des dépendances Python a échoué (le serveur a-t-il accès à Internet ?)"
   ok "Application et dépendances Python installées"
@@ -336,7 +348,8 @@ installer_docker() {
     info "Docker (avec « docker compose ») n'est pas installé sur ce serveur."
     r="$(demander "L'installer maintenant avec le script officiel de Docker ? (o/n)" "o")"
     [[ "$r" =~ ^[oOyY] ]] || stop "Docker est nécessaire pour ce mode. Relance le script et choisis « Service Linux »."
-    curl -fsSL https://get.docker.com | sh >/dev/null || stop "l'installation de Docker a échoué"
+    info "Installation de Docker (1 à 3 minutes)…"
+    curl -fsSL https://get.docker.com | sh >/dev/null 2>&1 || stop "l'installation de Docker a échoué"
   fi
   docker info >/dev/null 2>&1 || systemctl start docker
   docker info >/dev/null 2>&1 || stop "le service Docker ne démarre pas (systemctl status docker)"

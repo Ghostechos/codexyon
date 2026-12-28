@@ -8,8 +8,9 @@ Le nom affiché, la couleur et les droits se choisissent à l'installation. Vous
 
 ## Ce que ça fait
 
-- **57 fiches de base** en 9 domaines : Linux, Windows et Active Directory, réseau, virtualisation et conteneurs, cybersécurité, stockage et sauvegarde, services web, scripts, méthodes. Il y a aussi un **glossaire de 108 termes** et un index A–Z.
+- **Part de zéro** : l'appli arrive avec 4 domaines et 6 fiches de démonstration (bien démarrer, Linux, réseau, cybersécurité) et un petit glossaire. Votre équipe écrit le reste.
 - **Mémos d'équipe** : chaque rédacteur ajoute ses procédures en Markdown, avec un modèle « Commandes / Bonnes pratiques » et un aperçu. Elles apparaissent dans les domaines, la recherche et l'index, avec leur auteur.
+- **Panneau Domaines** pour les administrateurs : créer les domaines de l'équipe (nom, description, couleur), les modifier, les supprimer, et masquer les domaines de démonstration inutiles.
 - **Panneau Utilisateurs** pour les administrateurs : créer les comptes, choisir leur rôle, les désactiver, leur donner un nouveau mot de passe, les supprimer.
 - **Recherche instantanée** (`Ctrl + K`), favoris, fiches récentes, impression, mode sombre et mode clair.
 - **Utilisable sur téléphone** et installable sur l'écran d'accueil.
@@ -83,8 +84,8 @@ codexyon/
 ├── app/                     l'application
 │   ├── main.py              le serveur (API, comptes, chiffrement, journal)
 │   ├── static/              la page web, les polices et les icônes
-│   └── contenu/base.json    les fiches de base, prêtes à servir
-├── fiches/                  les fiches de base en Markdown (un fichier par domaine) + le glossaire
+│   └── contenu/base.json    les fiches de démonstration, prêtes à servir
+├── fiches/                  les fiches de démonstration en Markdown (un fichier par domaine) + le glossaire
 ├── outils/                  regénèrent app/static et app/contenu à partir de fiches/
 ├── docs/                    installation, utilisateurs, exploitation, captures d'écran
 ├── tests/                   tests automatiques (pytest)
@@ -103,21 +104,22 @@ codexyon/
 |---|---|---|
 | ![](docs/captures/connexion.png) | ![](docs/captures/memo-equipe.png) | ![](docs/captures/journal.png) |
 
-| Panneau Utilisateurs | Mot de passe temporaire | Première connexion |
+| Panneau Domaines | Panneau Utilisateurs | Première connexion |
 |---|---|---|
-| ![](docs/captures/utilisateurs.png) | ![](docs/captures/utilisateurs-mdp.png) | ![](docs/captures/premiere-connexion.png) |
+| ![](docs/captures/domaines.png) | ![](docs/captures/utilisateurs.png) | ![](docs/captures/premiere-connexion.png) |
 
 *Les captures montrent une installation de démonstration nommée « DocIT Acme ».*
 
 ## Documentation
 
 - [Installation, HTTPS, mise à jour et Docker à la main](docs/installation.md)
+- [Gérer les domaines](docs/domaines.md)
 - [Gérer les utilisateurs](docs/utilisateurs.md)
 - [Exploitation : sauvegarde, restauration, journal, dépannage](docs/exploitation.md)
 
-## Ajouter ou modifier les fiches de base
+## Modifier les fiches de démonstration
 
-Les fiches de base sont dans `fiches/`, un fichier par domaine. Après une modification :
+Pour la plupart des équipes, il suffit de masquer les domaines de démonstration dans le menu **Domaines** et d'écrire ses propres mémos. Pour changer les fiches fournies avec l'appli, elles sont dans `fiches/`, un fichier par domaine (liste des domaines dans `outils/build.py`). Après une modification :
 
 ```bash
 python3 -m pip install markdown

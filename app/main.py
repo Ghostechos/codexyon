@@ -90,8 +90,10 @@ def lire_cle():
 
 def lire_memos(cle):
     if not MEMOS.exists():
-        return {"memos": [], "categories": []}
-    return json.loads(dechiffrer(cle, json.loads(MEMOS.read_text())))
+        return {"memos": [], "categories": [], "masques": []}
+    d = json.loads(dechiffrer(cle, json.loads(MEMOS.read_text())))
+    d.setdefault("memos", []); d.setdefault("categories", []); d.setdefault("masques", [])
+    return d
 
 def ecrire_memos(cle, obj, versions=20):
     if MEMOS.exists():
@@ -396,9 +398,12 @@ def donnees(request: Request):
     utilisateur(request)
     with ETAT.verrou:
         perso = lire_memos(cle())
-    b = base()
-    return {"categories": b["categories"] + [dict(c, perso=True) for c in perso["categories"]],
-            "fiches": b["fiches"] + [memo_public(m) for m in perso["memos"]], "glossaire": b["glossaire"]}
+    b = base(); caches = set(perso["masques"])
+    masquees = {f["id"] for f in b["fiches"] if f["cat"] in caches}
+    return {"categories": [c for c in b["categories"] if c["id"] not in caches] + [dict(c, perso=True) for c in perso["categories"]],
+            "fiches": [f for f in b["fiches"] if f["cat"] not in caches] + [memo_public(m) for m in perso["memos"]],
+            # un terme dont la fiche est masquée reste, sans le lien
+            "glossaire": [g if not g.get("f") or g["f"] not in masquees else dict(g, f="") for g in b["glossaire"]]}
 
 
 COULEURS = ["#8fd3ff", "#ffb86b", "#9ef0b0", "#ff9ecf", "#c7b3ff", "#f5e07a", "#7ee0d0", "#ffa3a3"]
@@ -409,7 +414,7 @@ def valider(b, perso):
     md_txt = str(b.get("md", ""))
     if not md_txt.strip(): raise HTTPException(400, "Le contenu est vide")
     if len(md_txt) > 200_000: raise HTTPException(400, "Contenu trop long (200 000 caractères maximum)")
-    cats = base()["categories"] + perso["categories"]
+    cats = [c for c in base()["categories"] if c["id"] not in perso["masques"]] + perso["categories"]
     cat, nouvelle = str(b.get("cat", "")).strip(), str(b.get("nouvelle_cat", "")).strip()
     if nouvelle:
         if len(nouvelle) > 60: raise HTTPException(400, "Nom de domaine trop long")
@@ -418,13 +423,12 @@ def valider(b, perso):
         else:
             cat = "equipe-" + secrets.token_hex(4)
             perso["categories"].append({"id": cat, "nom": nouvelle, "couleur": COULEURS[len(perso["categories"]) % len(COULEURS)], "desc": "Mémos de l'équipe"})
-    if cat not in {c["id"] for c in base()["categories"] + perso["categories"]}: raise HTTPException(400, "Choisis un domaine")
+    if cat not in {c["id"] for c in cats + perso["categories"]}: raise HTTPException(400, "Choisis un domaine")
     tags = [t.strip()[:40] for t in str(b.get("tags", "")).split(",") if t.strip()][:12]
     return {"titre": titre, "cat": cat, "resume": str(b.get("resume", "")).strip()[:300], "tags": tags, "md": md_txt}
 
 def nettoyer_categories(perso):
-    used = {m["cat"] for m in perso["memos"]}
-    perso["categories"] = [c for c in perso["categories"] if c["id"] in used]
+    """Les domaines de l'équipe restent, même vides : on les supprime dans le menu Domaines."""
 
 
 @app.post("/api/memos")
@@ -475,6 +479,90 @@ def memo_supprimer(mid: str, request: Request):
 def apercu(b: dict, request: Request):
     utilisateur(request, "redacteur")
     return {"html": rendre(str(b.get("md", ""))[:200_000])[0]}
+
+
+# ----------------------------------------------------------------- panneau Domaines (administrateurs)
+COULEUR_OK = re.compile(r"#[0-9a-fA-F]{6}")
+
+def lire_domaine(b, defaut=None):
+    nom = re.sub(r"\s+", " ", str(b.get("nom", (defaut or {}).get("nom", "")))).strip()
+    desc = re.sub(r"\s+", " ", str(b.get("desc", (defaut or {}).get("desc", "")))).strip()[:160]
+    couleur = str(b.get("couleur", (defaut or {}).get("couleur", ""))).strip()
+    if not 2 <= len(nom) <= 60: raise HTTPException(400, "Le nom du domaine doit faire entre 2 et 60 caractères")
+    if not COULEUR_OK.fullmatch(couleur): raise HTTPException(400, "Couleur invalide (format #rrggbb)")
+    return nom, desc, couleur.lower()
+
+def nom_pris(perso, nom, sauf=None):
+    cats = [c for c in base()["categories"] if c["id"] not in perso["masques"]] + perso["categories"]
+    return any(c["nom"].lower() == nom.lower() and c["id"] != sauf for c in cats)
+
+@app.get("/api/domaines")
+def domaines_liste(request: Request):
+    utilisateur(request, "admin")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+    nb = lambda cid: sum(1 for m in perso["memos"] if m["cat"] == cid)
+    b = base()
+    return {"equipe": [dict(c, memos=nb(c["id"])) for c in perso["categories"]],
+            "demo": [dict(c, fiches=sum(1 for f in b["fiches"] if f["cat"] == c["id"]), memos=nb(c["id"]),
+                          masque=c["id"] in perso["masques"]) for c in b["categories"]],
+            "couleurs": COULEURS}
+
+@app.post("/api/domaines")
+def domaine_creer(b: dict, request: Request):
+    u = utilisateur(request, "admin")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+        nom, desc, couleur = lire_domaine(b, {"couleur": COULEURS[len(perso["categories"]) % len(COULEURS)]})
+        if nom_pris(perso, nom): raise HTTPException(400, "Un domaine porte déjà ce nom")
+        cid = "equipe-" + secrets.token_hex(4)
+        perso["categories"].append({"id": cid, "nom": nom, "couleur": couleur, "desc": desc or "Mémos de l'équipe"})
+        ecrire_memos(cle(), perso)
+    audit("domaine_creation", u["login"], ip_client(request), domaine=nom)
+    return {"ok": True, "id": cid}
+
+@app.put("/api/domaines/{cid}")
+def domaine_modifier(cid: str, b: dict, request: Request):
+    u = utilisateur(request, "admin")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+        c = next((x for x in perso["categories"] if x["id"] == cid), None)
+        if not c: raise HTTPException(404, "Domaine introuvable (les domaines de démonstration ne se modifient pas, ils se masquent)")
+        nom, desc, couleur = lire_domaine(b, c)
+        if nom_pris(perso, nom, sauf=cid): raise HTTPException(400, "Un domaine porte déjà ce nom")
+        c.update(nom=nom, desc=desc or "Mémos de l'équipe", couleur=couleur)
+        ecrire_memos(cle(), perso)
+    audit("domaine_modification", u["login"], ip_client(request), domaine=nom)
+    return {"ok": True}
+
+@app.delete("/api/domaines/{cid}")
+def domaine_supprimer(cid: str, request: Request):
+    u = utilisateur(request, "admin")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+        c = next((x for x in perso["categories"] if x["id"] == cid), None)
+        if not c: raise HTTPException(404, "Domaine introuvable")
+        n = sum(1 for m in perso["memos"] if m["cat"] == cid)
+        if n: raise HTTPException(400, f"Ce domaine contient {n} mémo{'s' if n > 1 else ''} : déplace-les ou supprime-les d'abord")
+        perso["categories"] = [x for x in perso["categories"] if x["id"] != cid]
+        ecrire_memos(cle(), perso)
+    audit("domaine_suppression", u["login"], ip_client(request), domaine=c["nom"])
+    return {"ok": True}
+
+@app.post("/api/domaines/{cid}/masquer")
+def domaine_masquer(cid: str, b: dict, request: Request):
+    u = utilisateur(request, "admin")
+    masquer = bool(b.get("masque", True))
+    c = next((x for x in base()["categories"] if x["id"] == cid), None)
+    if not c: raise HTTPException(404, "Seuls les domaines de démonstration se masquent")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+        n = sum(1 for m in perso["memos"] if m["cat"] == cid)
+        if masquer and n: raise HTTPException(400, f"Ce domaine contient {n} mémo{'s' if n > 1 else ''} de l'équipe : déplace-les d'abord")
+        perso["masques"] = sorted(set(perso["masques"]) - {cid} | ({cid} if masquer else set()))
+        ecrire_memos(cle(), perso)
+    audit("domaine_masque" if masquer else "domaine_affiche", u["login"], ip_client(request), domaine=c["nom"])
+    return {"ok": True}
 
 
 # ----------------------------------------------------------------- panneau Utilisateurs (administrateurs)

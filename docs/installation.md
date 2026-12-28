@@ -1,7 +1,7 @@
 # Installation, HTTPS et mise à jour
 
 ```bash
-git clone https://github.com/<votre-compte>/codexyon.git && cd codexyon
+git clone https://github.com/Ghostechos/codexyon.git && cd codexyon
 sudo bash install.sh                 # menu : 1 = service Linux, 2 = Docker
 ```
 

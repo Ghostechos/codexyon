@@ -32,7 +32,7 @@ Détails et signalement d'une faille : [SECURITY.md](SECURITY.md).
 Prérequis : un serveur Linux Debian 12 ou Ubuntu 22.04 (ou plus récent), avec un accès à Internet pendant l'installation.
 
 ```bash
-git clone https://github.com/<votre-compte>/codexyon.git
+git clone https://github.com/Ghostechos/codexyon.git
 cd codexyon
 sudo bash install.sh
 ```

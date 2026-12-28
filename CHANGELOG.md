@@ -9,7 +9,8 @@ Première version publique.
 - Rôles lecteur, rédacteur et administrateur.
 - Mémos d'équipe avec auteur et dernier modificateur, chiffrés sur le disque (AES-256-GCM), avec 20 versions conservées.
 - Journal d'audit (fichier, journal du service, page administrateur).
-- Panneau Domaines : créer, modifier et supprimer les domaines de l'équipe, masquer les domaines de démonstration.
+- Panneau Domaines : créer, renommer, changer la couleur et supprimer les domaines (avec ou sans leurs mémos).
+- Contenu d'exemple copié une seule fois au premier démarrage : domaines et fiches se modifient et se suppriment comme le reste.
 - Départ de zéro : 4 domaines et 6 fiches de démonstration, glossaire de 11 termes. Recherche `Ctrl + K`, version téléphone installable.
 - Un seul script d'installation, au choix : service Linux (systemd durci) ou Docker (installé si besoin). Port libre proposé, port occupé refusé, changement à la mise à jour, options `--mode` et `--port`, arborescence de l'installation affichée à la fin. Python 3.11 installé automatiquement si le système a une version plus ancienne.
 

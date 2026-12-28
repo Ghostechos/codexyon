@@ -27,7 +27,7 @@ def lire_fiches():
         for i in range(0, len(blocs), 5):
             fid, titre, resume, tags, corps = [b.strip() for b in blocs[i:i + 5]]
             fiches.append({"id": fid, "cat": cid, "titre": titre, "resume": resume,
-                           "tags": [t.strip() for t in tags.split(",")], "md": corps})
+                           "tags": [t.strip() for t in tags.split(",")], "md": corps.replace("\\|", "|")})
     ids = [f["id"] for f in fiches]
     doublons = {i for i in ids if ids.count(i) > 1}
     if doublons:
@@ -86,7 +86,7 @@ def main():
 
     donnees = {
         "categories": [{"id": c, "nom": n, "couleur": col, "desc": d} for c, n, col, d in CATEGORIES],
-        "fiches": [{k: f[k] for k in ("id", "cat", "titre", "resume", "tags", "html", "sections", "plein")} for f in fiches],
+        "fiches": [{k: f[k] for k in ("id", "cat", "titre", "resume", "tags", "md", "html", "sections", "plein")} for f in fiches],
         "glossaire": gloss,
     }
     (SORTIE / "base.json").write_text(json.dumps(donnees, ensure_ascii=False), encoding="utf-8")  # pour le serveur

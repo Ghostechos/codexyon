@@ -183,46 +183,71 @@ def test_garde_fous(appli):
     assert "Deuxieme admin solide" not in disque and tmp not in disque                       # seulement des empreintes
 
 
-# ------------------------------------------------------------------ panneau Domaines
+# ------------------------------------------------------------------ panneau Domaines et contenu de démonstration
+def test_demo_installee_une_fois_et_modifiable(equipe):
+    main, c = equipe
+    admin(c)
+    d = c.get("/api/donnees").json()
+    cats = {x["id"]: x for x in d["categories"]}
+    assert {"methodo", "linux", "reseau", "secu"} <= set(cats)                             # domaines d'exemple installés
+    demo = [f for f in d["fiches"] if f.get("demo")]
+    assert len(demo) == 6 and all(f["perso"] for f in demo)                                # fiches d'exemple = mémos ordinaires
+    assert "<table>" in next(f for f in demo if f["id"] == "bienvenue")["html"]
+    # l'admin modifie un domaine d'exemple (nom, couleur) et une fiche d'exemple
+    assert c.put("/api/domaines/linux", json={"nom": "Serveurs Linux", "desc": "Debian et Ubuntu", "couleur": "#123456"}).status_code == 200
+    assert c.put("/api/memos/linux-services", json={"titre": "Services systemd", "cat": "linux", "md": "## Commandes\n\n```\nsystemctl status\n```"}).status_code == 200
+    d = c.get("/api/donnees").json()
+    assert {x["id"]: x for x in d["categories"]}["linux"]["nom"] == "Serveurs Linux"
+    f = next(x for x in d["fiches"] if x["id"] == "linux-services")
+    assert f["titre"] == "Services systemd" and not f["demo"]
+    # suppression d'une fiche d'exemple : réservée à l'admin, et elle ne revient pas
+    c.post("/api/deconnexion"); connecter(c, "bmartin", "Bruno a un bon mot de passe")
+    assert c.delete("/api/memos/reseau-diagnostic").status_code == 403
+    c.post("/api/deconnexion"); admin(c)
+    assert c.delete("/api/memos/reseau-diagnostic").status_code == 200
+    main.ETAT.base = None
+    d = c.get("/api/donnees").json()
+    assert not any(x["id"] == "reseau-diagnostic" for x in d["fiches"])
+    assert all(g.get("f") != "reseau-diagnostic" for g in d["glossaire"])                   # lien du glossaire retiré
+
+
 def test_creer_modifier_supprimer_un_domaine(equipe):
     main, c = equipe
     connecter(c, "bmartin", "Bruno a un bon mot de passe")
     assert c.get("/api/domaines").status_code == 403                                     # réservé aux administrateurs
     assert c.post("/api/domaines", json={"nom": "X", "couleur": "#112233"}).status_code == 403
+    assert c.delete("/api/domaines/linux?avec_memos=true").status_code == 403
     c.post("/api/deconnexion"); admin(c)
     r = c.post("/api/domaines", json={"nom": "Sauvegardes", "desc": "Veeam et restic", "couleur": "#AA33CC"})
     assert r.status_code == 200, r.text; did = r.json()["id"]
     assert c.post("/api/domaines", json={"nom": "sauvegardes", "couleur": "#112233"}).status_code == 400   # nom déjà pris
-    assert c.post("/api/domaines", json={"nom": "Linux", "couleur": "#112233"}).status_code == 400         # pris par la démo
+    assert c.post("/api/domaines", json={"nom": "Linux", "couleur": "#112233"}).status_code == 400         # pris par un exemple
     assert c.post("/api/domaines", json={"nom": "Ok", "couleur": "rouge"}).status_code == 400              # couleur invalide
     cats = {x["id"]: x for x in c.get("/api/donnees").json()["categories"]}
     assert cats[did]["nom"] == "Sauvegardes" and cats[did]["couleur"] == "#aa33cc"                         # visible même vide
     assert c.put(f"/api/domaines/{did}", json={"nom": "Sauvegarde & PRA", "desc": "", "couleur": "#00ff00"}).status_code == 200
-    assert c.put("/api/domaines/linux", json={"nom": "Pas ici", "couleur": "#00ff00"}).status_code == 404  # démo : pas modifiable
     mid = c.post("/api/memos", json={"titre": "Restaurer un fichier", "cat": did, "md": "x"}).json()["id"]
-    r = c.delete(f"/api/domaines/{did}")
-    assert r.status_code == 400 and "1 mémo" in r.json()["detail"]                       # pas supprimable tant qu'il a des mémos
     c.delete(f"/api/memos/{mid}")
     assert did in {x["id"] for x in c.get("/api/donnees").json()["categories"]}           # reste après le dernier mémo
     assert c.delete(f"/api/domaines/{did}").status_code == 200
-    assert did not in {x["id"] for x in c.get("/api/donnees").json()["categories"]}
+    # domaine d'exemple avec ses fiches : confirmation obligatoire, puis tout part
+    assert c.delete("/api/domaines/secu").status_code == 409
+    r = c.delete("/api/domaines/secu?avec_memos=true")
+    assert r.status_code == 200 and r.json()["memos_supprimes"] == 1
+    d = c.get("/api/donnees").json()
+    assert "secu" not in {x["id"] for x in d["categories"]} and not any(f["cat"] == "secu" for f in d["fiches"])
     actions = [l["action"] for l in c.get("/api/journal").json()["lignes"]]
     for a in ("domaine_creation", "domaine_modification", "domaine_suppression"): assert a in actions, a
 
 
-def test_masquer_un_domaine_de_demonstration(equipe):
-    main, c = equipe
+def test_ancienne_installation_reparee(appli):
+    main, c = appli
+    k = main.cle()
+    main.ecrire_memos(k, {"memos": [{"id": "memo-ancien", "cat": "windows", "titre": "Ancien mémo", "resume": "", "tags": [], "md": "x",
+                                     "cree": 1, "modifie": 1, "auteur": "admin", "auteur_nom": "Admin", "modifie_par": "Admin"}],
+                          "categories": [], "masques": ["reseau"]})
     admin(c)
     d = c.get("/api/donnees").json()
-    assert any(f["cat"] == "reseau" for f in d["fiches"])
-    assert c.post("/api/domaines/reseau/masquer", json={"masque": True}).status_code == 200
-    d = c.get("/api/donnees").json()
-    assert "reseau" not in {x["id"] for x in d["categories"]} and not any(f["cat"] == "reseau" for f in d["fiches"])
-    assert all(g.get("f") != "reseau-diagnostic" for g in d["glossaire"])                  # plus de lien vers une fiche masquée
-    assert c.post("/api/memos", json={"titre": "Essai", "cat": "reseau", "md": "x"}).status_code == 400   # domaine masqué : refusé
-    assert c.post("/api/domaines/reseau/masquer", json={"masque": False}).status_code == 200
-    assert "reseau" in {x["id"] for x in c.get("/api/donnees").json()["categories"]}
-    c.post("/api/memos", json={"titre": "Mémo réseau", "cat": "reseau", "md": "x"})
-    r = c.post("/api/domaines/reseau/masquer", json={"masque": True})
-    assert r.status_code == 400 and "mémo" in r.json()["detail"]                          # contient un mémo de l'équipe
-    assert c.post("/api/domaines/inconnu/masquer", json={"masque": True}).status_code == 404
+    cats = {x["id"] for x in d["categories"]}
+    assert "windows" in cats and "linux" in cats                                            # domaine recréé + démo ajoutée
+    assert any(f["id"] == "memo-ancien" for f in d["fiches"])

@@ -89,11 +89,38 @@ def lire_cle():
     return cle
 
 def lire_memos(cle):
-    if not MEMOS.exists():
-        return {"memos": [], "categories": [], "masques": []}
-    d = json.loads(dechiffrer(cle, json.loads(MEMOS.read_text())))
-    d.setdefault("memos", []); d.setdefault("categories", []); d.setdefault("masques", [])
+    d = json.loads(dechiffrer(cle, json.loads(MEMOS.read_text()))) if MEMOS.exists() else {}
+    d.setdefault("memos", []); d.setdefault("categories", []); d.pop("masques", None)
+    change = False
+    if not d.get("demo_installee"):          # une seule fois : la démo devient du contenu ordinaire, modifiable
+        installer_demo(d); change = True
+    connus = {c["id"] for c in d["categories"]}
+    for cid in sorted({m["cat"] for m in d["memos"]} - connus):   # mémo rangé dans un domaine disparu : on le recrée
+        d["categories"].append({"id": cid, "nom": cid.replace("-", " ").capitalize(), "couleur": "#8fd3ff", "desc": "Domaine recréé automatiquement"})
+        change = True
+    if change: ecrire_memos(cle, d)
     return d
+
+def installer_demo(d):
+    """Copie les domaines et fiches de démonstration (contenu/base.json) dans les données de l'équipe.
+    Ensuite l'administrateur les modifie ou les supprime comme les autres ; ils ne reviennent pas."""
+    b = json.loads((APPDIR / "contenu" / "base.json").read_text(encoding="utf-8"))
+    t = int(time.time())
+    par_nom = {c["nom"].lower(): c["id"] for c in d["categories"]}
+    ids_cat = {c["id"] for c in d["categories"]}
+    correspondance = {}
+    for c in b["categories"]:
+        if c["nom"].lower() in par_nom: correspondance[c["id"]] = par_nom[c["nom"].lower()]; continue
+        cid = c["id"] if c["id"] not in ids_cat else "equipe-" + secrets.token_hex(4)
+        d["categories"].append({"id": cid, "nom": c["nom"], "couleur": c["couleur"], "desc": c.get("desc", "")})
+        correspondance[c["id"]] = cid
+    ids_memo = {m["id"] for m in d["memos"]}
+    for f in b["fiches"]:
+        if f["id"] in ids_memo: continue
+        d["memos"].append({"id": f["id"], "cat": correspondance[f["cat"]], "titre": f["titre"], "resume": f.get("resume", ""),
+                           "tags": f.get("tags", []), "md": f["md"], "cree": t, "modifie": t,
+                           "auteur": "", "auteur_nom": "Démonstration", "modifie_par": "Démonstration", "demo": True})
+    d["demo_installee"] = True
 
 def ecrire_memos(cle, obj, versions=20):
     if MEMOS.exists():
@@ -390,7 +417,7 @@ def memo_public(m):
         ETAT.rendu[k] = rendre(m["md"])
     h, sections, plein = ETAT.rendu[k]
     return {**{x: m.get(x) for x in ("id", "cat", "titre", "resume", "tags", "cree", "modifie", "auteur", "auteur_nom", "modifie_par")},
-            "md": m["md"], "html": h, "sections": sections, "plein": plein, "perso": True}
+            "md": m["md"], "html": h, "sections": sections, "plein": plein, "perso": True, "demo": bool(m.get("demo"))}
 
 
 @app.get("/api/donnees")
@@ -398,12 +425,11 @@ def donnees(request: Request):
     utilisateur(request)
     with ETAT.verrou:
         perso = lire_memos(cle())
-    b = base(); caches = set(perso["masques"])
-    masquees = {f["id"] for f in b["fiches"] if f["cat"] in caches}
-    return {"categories": [c for c in b["categories"] if c["id"] not in caches] + [dict(c, perso=True) for c in perso["categories"]],
-            "fiches": [f for f in b["fiches"] if f["cat"] not in caches] + [memo_public(m) for m in perso["memos"]],
-            # un terme dont la fiche est masquée reste, sans le lien
-            "glossaire": [g if not g.get("f") or g["f"] not in masquees else dict(g, f="") for g in b["glossaire"]]}
+    ids = {m["id"] for m in perso["memos"]}
+    return {"categories": [dict(c, perso=True) for c in perso["categories"]],
+            "fiches": [memo_public(m) for m in perso["memos"]],
+            # glossaire : un terme dont la fiche a été supprimée reste, sans le lien
+            "glossaire": [g if not g.get("f") or g["f"] in ids else dict(g, f="") for g in base()["glossaire"]]}
 
 
 COULEURS = ["#8fd3ff", "#ffb86b", "#9ef0b0", "#ff9ecf", "#c7b3ff", "#f5e07a", "#7ee0d0", "#ffa3a3"]
@@ -414,7 +440,7 @@ def valider(b, perso):
     md_txt = str(b.get("md", ""))
     if not md_txt.strip(): raise HTTPException(400, "Le contenu est vide")
     if len(md_txt) > 200_000: raise HTTPException(400, "Contenu trop long (200 000 caractères maximum)")
-    cats = [c for c in base()["categories"] if c["id"] not in perso["masques"]] + perso["categories"]
+    cats = perso["categories"]
     cat, nouvelle = str(b.get("cat", "")).strip(), str(b.get("nouvelle_cat", "")).strip()
     if nouvelle:
         if len(nouvelle) > 60: raise HTTPException(400, "Nom de domaine trop long")
@@ -423,7 +449,7 @@ def valider(b, perso):
         else:
             cat = "equipe-" + secrets.token_hex(4)
             perso["categories"].append({"id": cat, "nom": nouvelle, "couleur": COULEURS[len(perso["categories"]) % len(COULEURS)], "desc": "Mémos de l'équipe"})
-    if cat not in {c["id"] for c in cats + perso["categories"]}: raise HTTPException(400, "Choisis un domaine")
+    if cat not in {c["id"] for c in perso["categories"]}: raise HTTPException(400, "Choisis un domaine")
     tags = [t.strip()[:40] for t in str(b.get("tags", "")).split(",") if t.strip()][:12]
     return {"titre": titre, "cat": cat, "resume": str(b.get("resume", "")).strip()[:300], "tags": tags, "md": md_txt}
 
@@ -453,6 +479,7 @@ def memo_modifier(mid: str, b: dict, request: Request):
         m = next((x for x in perso["memos"] if x["id"] == mid), None)
         if not m: raise HTTPException(404, "Mémo introuvable")
         m.update(valider(b, perso), modifie=int(time.time()), modifie_par=u["nom"])
+        m.pop("demo", None)                      # modifié par l'équipe : ce n'est plus une fiche de démonstration
         nettoyer_categories(perso)
         ecrire_memos(cle(), perso)
     audit("memo_modification", u["login"], ip_client(request), memo=mid)
@@ -493,8 +520,7 @@ def lire_domaine(b, defaut=None):
     return nom, desc, couleur.lower()
 
 def nom_pris(perso, nom, sauf=None):
-    cats = [c for c in base()["categories"] if c["id"] not in perso["masques"]] + perso["categories"]
-    return any(c["nom"].lower() == nom.lower() and c["id"] != sauf for c in cats)
+    return any(c["nom"].lower() == nom.lower() and c["id"] != sauf for c in perso["categories"])
 
 @app.get("/api/domaines")
 def domaines_liste(request: Request):
@@ -502,11 +528,7 @@ def domaines_liste(request: Request):
     with ETAT.verrou:
         perso = lire_memos(cle())
     nb = lambda cid: sum(1 for m in perso["memos"] if m["cat"] == cid)
-    b = base()
-    return {"equipe": [dict(c, memos=nb(c["id"])) for c in perso["categories"]],
-            "demo": [dict(c, fiches=sum(1 for f in b["fiches"] if f["cat"] == c["id"]), memos=nb(c["id"]),
-                          masque=c["id"] in perso["masques"]) for c in b["categories"]],
-            "couleurs": COULEURS}
+    return {"domaines": [dict(c, memos=nb(c["id"])) for c in perso["categories"]], "couleurs": COULEURS}
 
 @app.post("/api/domaines")
 def domaine_creer(b: dict, request: Request):
@@ -527,7 +549,7 @@ def domaine_modifier(cid: str, b: dict, request: Request):
     with ETAT.verrou:
         perso = lire_memos(cle())
         c = next((x for x in perso["categories"] if x["id"] == cid), None)
-        if not c: raise HTTPException(404, "Domaine introuvable (les domaines de démonstration ne se modifient pas, ils se masquent)")
+        if not c: raise HTTPException(404, "Domaine introuvable")
         nom, desc, couleur = lire_domaine(b, c)
         if nom_pris(perso, nom, sauf=cid): raise HTTPException(400, "Un domaine porte déjà ce nom")
         c.update(nom=nom, desc=desc or "Mémos de l'équipe", couleur=couleur)
@@ -536,33 +558,20 @@ def domaine_modifier(cid: str, b: dict, request: Request):
     return {"ok": True}
 
 @app.delete("/api/domaines/{cid}")
-def domaine_supprimer(cid: str, request: Request):
+def domaine_supprimer(cid: str, request: Request, avec_memos: bool = False):
     u = utilisateur(request, "admin")
     with ETAT.verrou:
         perso = lire_memos(cle())
         c = next((x for x in perso["categories"] if x["id"] == cid), None)
         if not c: raise HTTPException(404, "Domaine introuvable")
         n = sum(1 for m in perso["memos"] if m["cat"] == cid)
-        if n: raise HTTPException(400, f"Ce domaine contient {n} mémo{'s' if n > 1 else ''} : déplace-les ou supprime-les d'abord")
+        if n and not avec_memos:
+            raise HTTPException(409, f"Ce domaine contient {n} mémo{'s' if n > 1 else ''}")
+        perso["memos"] = [m for m in perso["memos"] if m["cat"] != cid]
         perso["categories"] = [x for x in perso["categories"] if x["id"] != cid]
         ecrire_memos(cle(), perso)
-    audit("domaine_suppression", u["login"], ip_client(request), domaine=c["nom"])
-    return {"ok": True}
-
-@app.post("/api/domaines/{cid}/masquer")
-def domaine_masquer(cid: str, b: dict, request: Request):
-    u = utilisateur(request, "admin")
-    masquer = bool(b.get("masque", True))
-    c = next((x for x in base()["categories"] if x["id"] == cid), None)
-    if not c: raise HTTPException(404, "Seuls les domaines de démonstration se masquent")
-    with ETAT.verrou:
-        perso = lire_memos(cle())
-        n = sum(1 for m in perso["memos"] if m["cat"] == cid)
-        if masquer and n: raise HTTPException(400, f"Ce domaine contient {n} mémo{'s' if n > 1 else ''} de l'équipe : déplace-les d'abord")
-        perso["masques"] = sorted(set(perso["masques"]) - {cid} | ({cid} if masquer else set()))
-        ecrire_memos(cle(), perso)
-    audit("domaine_masque" if masquer else "domaine_affiche", u["login"], ip_client(request), domaine=c["nom"])
-    return {"ok": True}
+    audit("domaine_suppression", u["login"], ip_client(request), domaine=c["nom"], memos_supprimes=n)
+    return {"ok": True, "memos_supprimes": n}
 
 
 # ----------------------------------------------------------------- panneau Utilisateurs (administrateurs)

@@ -14,7 +14,7 @@ Cette appli rassemble la documentation technique de l'équipe. Elle démarre pre
 ## Pour démarrer
 
 1. Un administrateur crée les comptes de l'équipe dans **Utilisateurs**.
-2. Il crée les domaines dont l'équipe a besoin dans **Domaines**, et masque ceux de démonstration s'ils ne servent pas.
+2. Il crée les domaines dont l'équipe a besoin dans **Domaines**, et renomme ou supprime ces domaines d'exemple s'ils ne servent pas.
 3. Les rédacteurs écrivent les premiers mémos : une procédure qu'on refait souvent, un dépannage qui a pris du temps, la liste des serveurs.
 
 ## Bonnes pratiques

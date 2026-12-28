@@ -8,9 +8,9 @@ Le nom affiché, la couleur et les droits se choisissent à l'installation. Vous
 
 ## Ce que ça fait
 
-- **Part de zéro** : l'appli arrive avec 4 domaines et 6 fiches de démonstration (bien démarrer, Linux, réseau, cybersécurité) et un petit glossaire. Votre équipe écrit le reste.
+- **Part de zéro** : au premier démarrage, l'appli installe 4 domaines et 6 fiches d'exemple (bien démarrer, Linux, réseau, cybersécurité) et un petit glossaire. Ce sont des mémos ordinaires : l'administrateur les modifie ou les supprime librement. Votre équipe écrit le reste.
 - **Mémos d'équipe** : chaque rédacteur ajoute ses procédures en Markdown, avec un modèle « Commandes / Bonnes pratiques » et un aperçu. Elles apparaissent dans les domaines, la recherche et l'index, avec leur auteur.
-- **Panneau Domaines** pour les administrateurs : créer les domaines de l'équipe (nom, description, couleur), les modifier, les supprimer, et masquer les domaines de démonstration inutiles.
+- **Panneau Domaines** pour les administrateurs : créer les domaines, changer leur nom, leur description et leur couleur, les supprimer (avec leurs mémos si besoin). Les domaines d'exemple se gèrent exactement comme les autres.
 - **Panneau Utilisateurs** pour les administrateurs : créer les comptes, choisir leur rôle, les désactiver, leur donner un nouveau mot de passe, les supprimer.
 - **Recherche instantanée** (`Ctrl + K`), favoris, fiches récentes, impression, mode sombre et mode clair.
 - **Utilisable sur téléphone** et installable sur l'écran d'accueil.
@@ -119,7 +119,7 @@ codexyon/
 
 ## Modifier les fiches de démonstration
 
-Pour la plupart des équipes, il suffit de masquer les domaines de démonstration dans le menu **Domaines** et d'écrire ses propres mémos. Pour changer les fiches fournies avec l'appli, elles sont dans `fiches/`, un fichier par domaine (liste des domaines dans `outils/build.py`). Après une modification :
+Les fiches d'exemple sont copiées dans les données de l'appli au premier démarrage : ensuite, tout se modifie dans l'interface, et une fiche supprimée ne revient pas. Pour changer les exemples installés sur les **nouvelles** installations, modifiez `fiches/` (un fichier par domaine, liste des domaines dans `outils/build.py`).
 
 ```bash
 python3 -m pip install markdown

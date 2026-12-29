@@ -8,7 +8,7 @@ Codexyon — documentation technique d'équipe, avec ses propres comptes utilisa
 
 Configuration : fichier JSON (CODEX_CONFIG, défaut /etc/codexyon/config.json), voir config.example.json.
 """
-import base64, html, ipaddress, json, os, re, secrets, sys, threading, time
+import base64, html, io, ipaddress, json, os, re, secrets, sys, tarfile, threading, time, zipfile
 from pathlib import Path
 
 import markdown
@@ -61,7 +61,14 @@ MEMOS = DATA / "memos.enc"
 ADMIN = DATA / "admin.json"
 COMPTES = DATA / "utilisateurs.json"
 AUDIT = DATA / "audit.log"
-ROLES = ("lecteur", "redacteur", "admin")
+IMAGES = DATA / "images"
+REGLAGES = DATA / "reglages.json"
+ROLES = ("lecteur", "redacteur", "admin", "tout")   # « tout » : tous les droits, et lui seul gère les comptes admin et tout
+ROLES_PROTEGES = ("admin", "tout")
+
+def peut_gerer(moi, role):
+    """Un administrateur gère les lecteurs et rédacteurs ; seul « tout » gère les administrateurs et les « tout »."""
+    return moi["role"] == "tout" or role not in ROLES_PROTEGES
 
 # ----------------------------------------------------------------- chiffrement (clé serveur)
 def b64(b): return base64.b64encode(b).decode()
@@ -154,7 +161,7 @@ def verifier_admin(identifiant, mdp):
         return None
     d = json.loads(ADMIN.read_text())
     if secrets.compare_digest(hacher(mdp, unb64(d["sel"])), unb64(d["hash"])):
-        return {"login": ident, "nom": "Administrateur principal", "role": "admin", "source": "principal"}
+        return {"login": ident, "nom": "Administrateur principal", "role": "tout", "source": "principal"}
     return None
 
 # ----------------------------------------------------------------- comptes créés dans le panneau Utilisateurs
@@ -216,6 +223,9 @@ def rendre(md_txt: str):
     md.inlinePatterns.deregister("html")
     sortie = md.convert(md_txt.replace("\\|", "|"))
     sortie = re.sub(r'href="\s*(javascript|data|vbscript):[^"]*"', 'href="#"', sortie, flags=re.I)
+    # images : seulement celles envoyées dans l'appli (/api/images/…), chargées à la demande
+    sortie = re.sub(r'<img ([^>]*?)src="(?!/api/images/[A-Za-z0-9_-]{16,40}")[^"]*"', r'<img \1src=""', sortie)
+    sortie = sortie.replace("<img ", '<img loading="lazy" ')
     sections = []
     def ancre(m):
         txt = re.sub(r"<[^>]+>", "", m.group(1))
@@ -276,7 +286,8 @@ async def securite(request: Request, call_next):
     p = request.url.path
     rep.headers.update({
         "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
-        "Cache-Control": "public, max-age=31536000, immutable" if p.startswith(("/fonts/", "/icones/")) else "no-store",
+        "Cache-Control": "public, max-age=31536000, immutable" if p.startswith(("/fonts/", "/icones/"))
+                         else "private, max-age=86400" if p.startswith("/api/images/") else "no-store",
         "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     })
     if CFG["cookie_securise"]:
@@ -314,16 +325,32 @@ def base():
     return ETAT.base
 
 
-PAGE = None
+# ----------------------------------------------------------------- réglages modifiables dans Paramètres (apparence, sauvegarde réseau)
+VERROU_REGLAGES = threading.Lock()
+
+def lire_reglages():
+    try: return json.loads(REGLAGES.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError): return {}
+
+def ecrire_reglages(r):
+    ecrire(REGLAGES, json.dumps(r, ensure_ascii=False, indent=1))
+
+def apparence():
+    a = lire_reglages().get("apparence", {})
+    nom = str(a.get("nom") or CFG["nom"]).strip()[:40] or "Codexyon"
+    couleur = a.get("couleur") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(a.get("couleur", ""))) else CFG["couleur"]
+    return nom, couleur
+
+PAGE = {}
 @app.get("/", response_class=HTMLResponse)
 def page():
-    global PAGE
-    if PAGE is None:
-        nom = html.escape(CFG["nom"])
-        PAGE = ((APPDIR / "static" / "index.html").read_text(encoding="utf-8")
-                .replace("__NOM_APPLI__", nom).replace("__INITIALE__", html.escape(CFG["nom"][0].upper()))
-                .replace("--accent:#7ea6ff", "--accent:" + CFG["couleur"]).replace("--accent:#3c63d6", "--accent:" + CFG["couleur"]))
-    return PAGE
+    nom, couleur = apparence()
+    if (nom, couleur) not in PAGE:
+        PAGE.clear()
+        PAGE[nom, couleur] = ((APPDIR / "static" / "index.html").read_text(encoding="utf-8")
+                .replace("__NOM_APPLI__", html.escape(nom)).replace("__INITIALE__", html.escape(nom[0].upper()))
+                .replace("--accent:#7ea6ff", "--accent:" + couleur).replace("--accent:#3c63d6", "--accent:" + couleur))
+    return PAGE[nom, couleur]
 
 
 def fichiers(dossier, ext):
@@ -343,7 +370,8 @@ def icone(nom: str):
 
 @app.get("/manifest.webmanifest")
 def manifeste():
-    return JSONResponse({"name": CFG["nom"], "short_name": CFG["nom"][:12], "start_url": "/", "scope": "/", "display": "standalone",
+    nom = apparence()[0]
+    return JSONResponse({"name": nom, "short_name": nom[:12], "start_url": "/", "scope": "/", "display": "standalone",
                          "background_color": "#0d1117", "theme_color": "#0d1117", "lang": "fr",
                          "icons": [{"src": f"/icones/icone-{t}.png", "sizes": f"{t}x{t}", "type": "image/png", "purpose": "any maskable"}
                                    for t in (192, 512)]}, media_type="application/manifest+json")
@@ -353,9 +381,9 @@ def manifeste():
 def session(request: Request):
     try:
         u = utilisateur(request, changement_ok=True)
-        return {"connecte": True, "utilisateur": u, "nom_appli": CFG["nom"]}
+        return {"connecte": True, "utilisateur": u, "nom_appli": apparence()[0]}
     except HTTPException:
-        return {"connecte": False, "nom_appli": CFG["nom"]}
+        return {"connecte": False, "nom_appli": apparence()[0]}
 
 
 def trop_essais(cles):
@@ -410,6 +438,22 @@ def deconnexion(request: Request, response: Response):
     return {"ok": True}
 
 
+# ----------------------------------------------------------------- accès par domaine
+ACCES = {"tous": "lecteur", "redacteurs": "redacteur", "admins": "admin"}
+
+def voit(u, c):
+    """Ce rôle peut-il voir ce domaine ?"""
+    return ROLES.index(u["role"]) >= ROLES.index(ACCES.get((c or {}).get("acces", "tous"), "lecteur"))
+
+def domaines_visibles(u, perso):
+    return {c["id"] for c in perso["categories"] if voit(u, c)}
+
+def memo_accessible(u, perso, mid):
+    m = next((x for x in perso["memos"] if x["id"] == mid), None)
+    if not m or m["cat"] not in domaines_visibles(u, perso): raise HTTPException(404, "Mémo introuvable")
+    return m
+
+
 def memo_public(m):
     k = (m["id"], m["modifie"])
     if k not in ETAT.rendu:
@@ -417,24 +461,27 @@ def memo_public(m):
         ETAT.rendu[k] = rendre(m["md"])
     h, sections, plein = ETAT.rendu[k]
     return {**{x: m.get(x) for x in ("id", "cat", "titre", "resume", "tags", "cree", "modifie", "auteur", "auteur_nom", "modifie_par")},
-            "md": m["md"], "html": h, "sections": sections, "plein": plein, "perso": True, "demo": bool(m.get("demo"))}
+            "md": m["md"], "html": h, "sections": sections, "plein": plein, "perso": True, "demo": bool(m.get("demo")),
+            "versions": len(m.get("historique", []))}
 
 
 @app.get("/api/donnees")
 def donnees(request: Request):
-    utilisateur(request)
+    u = utilisateur(request)
     with ETAT.verrou:
         perso = lire_memos(cle())
-    ids = {m["id"] for m in perso["memos"]}
-    return {"categories": [dict(c, perso=True) for c in perso["categories"]],
-            "fiches": [memo_public(m) for m in perso["memos"]],
+    vus = domaines_visibles(u, perso)
+    memos = [m for m in perso["memos"] if m["cat"] in vus]
+    ids = {m["id"] for m in memos}
+    return {"categories": [dict(c, perso=True) for c in perso["categories"] if c["id"] in vus],
+            "fiches": [memo_public(m) for m in memos],
             # glossaire : un terme dont la fiche a été supprimée reste, sans le lien
             "glossaire": [g if not g.get("f") or g["f"] in ids else dict(g, f="") for g in base()["glossaire"]]}
 
 
 COULEURS = ["#8fd3ff", "#ffb86b", "#9ef0b0", "#ff9ecf", "#c7b3ff", "#f5e07a", "#7ee0d0", "#ffa3a3"]
 
-def valider(b, perso):
+def valider(b, perso, u):
     titre = str(b.get("titre", "")).strip()
     if not 2 <= len(titre) <= 120: raise HTTPException(400, "Le titre doit faire entre 2 et 120 caractères")
     md_txt = str(b.get("md", ""))
@@ -449,7 +496,7 @@ def valider(b, perso):
         else:
             cat = "equipe-" + secrets.token_hex(4)
             perso["categories"].append({"id": cat, "nom": nouvelle, "couleur": COULEURS[len(perso["categories"]) % len(COULEURS)], "desc": "Mémos de l'équipe"})
-    if cat not in {c["id"] for c in perso["categories"]}: raise HTTPException(400, "Choisis un domaine")
+    if cat not in domaines_visibles(u, perso): raise HTTPException(400, "Choisis un domaine")
     tags = [t.strip()[:40] for t in str(b.get("tags", "")).split(",") if t.strip()][:12]
     return {"titre": titre, "cat": cat, "resume": str(b.get("resume", "")).strip()[:300], "tags": tags, "md": md_txt}
 
@@ -462,7 +509,7 @@ def memo_creer(b: dict, request: Request):
     u = utilisateur(request, "redacteur")
     with ETAT.verrou:
         perso = lire_memos(cle())
-        m = valider(b, perso)
+        m = valider(b, perso, u)
         t = int(time.time())
         m.update(id="memo-" + secrets.token_hex(5), cree=t, modifie=t, auteur=u["login"], auteur_nom=u["nom"], modifie_par=u["nom"])
         perso["memos"].append(m)
@@ -476,9 +523,10 @@ def memo_modifier(mid: str, b: dict, request: Request):
     u = utilisateur(request, "redacteur")
     with ETAT.verrou:
         perso = lire_memos(cle())
-        m = next((x for x in perso["memos"] if x["id"] == mid), None)
-        if not m: raise HTTPException(404, "Mémo introuvable")
-        m.update(valider(b, perso), modifie=int(time.time()), modifie_par=u["nom"])
+        m = memo_accessible(u, perso, mid)
+        nouveau = valider(b, perso, u)
+        garder_version(m)
+        m.update(nouveau, modifie=int(time.time()), modifie_par=u["nom"])
         m.pop("demo", None)                      # modifié par l'équipe : ce n'est plus une fiche de démonstration
         nettoyer_categories(perso)
         ecrire_memos(cle(), perso)
@@ -491,15 +539,352 @@ def memo_supprimer(mid: str, request: Request):
     u = utilisateur(request, "redacteur")
     with ETAT.verrou:
         perso = lire_memos(cle())
-        m = next((x for x in perso["memos"] if x["id"] == mid), None)
-        if not m: raise HTTPException(404, "Mémo introuvable")
-        if u["role"] != "admin" and m.get("auteur") != u["login"]:
+        m = memo_accessible(u, perso, mid)
+        if ROLES.index(u["role"]) < ROLES.index("admin") and m.get("auteur") != u["login"]:
             raise HTTPException(403, "Seul son auteur ou un administrateur peut supprimer ce mémo")
         perso["memos"] = [x for x in perso["memos"] if x["id"] != mid]
         nettoyer_categories(perso)
         ecrire_memos(cle(), perso)
     audit("memo_suppression", u["login"], ip_client(request), memo=mid)
     return {"ok": True}
+
+
+# ----------------------------------------------------------------- historique d'un mémo (20 versions)
+CHAMPS_VERSION = ("titre", "cat", "resume", "tags", "md", "modifie", "modifie_par")
+
+def garder_version(m):
+    h = m.setdefault("historique", [])
+    h.insert(0, {k: m.get(k) for k in CHAMPS_VERSION})
+    del h[20:]
+
+@app.get("/api/memos/{mid}/historique")
+def memo_historique(mid: str, request: Request):
+    u = utilisateur(request, "redacteur")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+        m = memo_accessible(u, perso, mid)
+    return {"actuelle": {"modifie": m["modifie"], "modifie_par": m.get("modifie_par", "")},
+            "versions": [{"n": i, "titre": v["titre"], "modifie": v.get("modifie"), "modifie_par": v.get("modifie_par", ""),
+                          "html": rendre(v["md"])[0]} for i, v in enumerate(m.get("historique", []))]}
+
+@app.post("/api/memos/{mid}/restaurer")
+def memo_restaurer(mid: str, b: dict, request: Request):
+    u = utilisateur(request, "redacteur")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+        m = memo_accessible(u, perso, mid)
+        h = m.get("historique", [])
+        try: v = h[int(b.get("version", -1))]
+        except (ValueError, IndexError): raise HTTPException(404, "Version introuvable")
+        v = dict(v)
+        if v["cat"] not in domaines_visibles(u, perso): v["cat"] = m["cat"]     # domaine supprimé depuis
+        garder_version(m)
+        m.update({k: v[k] for k in ("titre", "cat", "resume", "tags", "md")}, modifie=int(time.time()), modifie_par=u["nom"])
+        m.pop("demo", None)
+        ecrire_memos(cle(), perso)
+    audit("memo_restauration", u["login"], ip_client(request), memo=mid)
+    return {"ok": True}
+
+
+# ----------------------------------------------------------------- images des mémos (chiffrées sur le disque)
+TYPES_IMAGE = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8\xff", "image/gif": b"GIF8", "image/webp": b"RIFF"}
+IMAGE_MAX = 5 * 1024 * 1024
+ID_IMAGE = re.compile(r"[A-Za-z0-9_-]{16,40}")
+
+@app.post("/api/images")
+async def image_envoyer(request: Request):
+    u = utilisateur(request, "redacteur")
+    type_ = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if type_ not in TYPES_IMAGE: raise HTTPException(415, "Format accepté : PNG, JPEG, GIF ou WebP")
+    if int(request.headers.get("content-length") or 0) > IMAGE_MAX: raise HTTPException(413, "Image trop lourde (5 Mo maximum)")
+    donnees_img = await request.body()
+    if len(donnees_img) > IMAGE_MAX: raise HTTPException(413, "Image trop lourde (5 Mo maximum)")
+    if not donnees_img.startswith(TYPES_IMAGE[type_]) or (type_ == "image/webp" and donnees_img[8:12] != b"WEBP"):
+        raise HTTPException(415, "Ce fichier n'est pas une image valide")
+    iid = secrets.token_urlsafe(18)
+    IMAGES.mkdir(mode=0o700, exist_ok=True)
+    ecrire(IMAGES / f"{iid}.enc", json.dumps({"type": type_, **chiffrer(cle(), donnees_img)}))
+    audit("image_envoi", u["login"], ip_client(request), image=iid, taille=len(donnees_img))
+    return {"ok": True, "url": f"/api/images/{iid}"}
+
+def lire_image(iid):
+    f = IMAGES / f"{iid}.enc"
+    if not ID_IMAGE.fullmatch(iid) or not f.exists(): raise HTTPException(404, "Image introuvable")
+    d = json.loads(f.read_text())
+    return d["type"], dechiffrer(cle(), d)
+
+@app.get("/api/images/{iid}")
+def image_lire(iid: str, request: Request):
+    utilisateur(request)
+    type_, contenu = lire_image(iid)
+    return Response(contenu, media_type=type_)
+
+
+# ----------------------------------------------------------------- export (.zip) et import (.md)
+def nom_fichier(t):
+    t = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", t).strip(" .-")
+    return t[:80] or "sans-titre"
+
+def en_markdown(m, liens_images=None):
+    md = m["md"]
+    if liens_images: md = re.sub(r"/api/images/([A-Za-z0-9_-]{16,40})", liens_images, md)
+    entete = f"# {m['titre']}\n\n" + (f"> {m['resume']}\n\n" if m.get("resume") else "")
+    pied = f"\n\n---\nMots-clés : {', '.join(m['tags'])}\n" if m.get("tags") else "\n"
+    return entete + md.strip() + pied
+
+def construire_export(perso):
+    """Un .zip lisible sans l'appli : un dossier par domaine, un .md par mémo, et les images."""
+    tampon = io.BytesIO(); images = set()
+    ext = {"image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp"}
+    with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+        for c in perso["categories"]:
+            dossier = nom_fichier(c["nom"]); pris = set()
+            for m in (x for x in perso["memos"] if x["cat"] == c["id"]):
+                nom = nom_fichier(m["titre"]); k = 2
+                while nom.lower() in pris: nom = f"{nom_fichier(m['titre'])} ({k})"; k += 1
+                pris.add(nom.lower())
+                def lien(x):
+                    images.add(x.group(1)); return f"../images/{x.group(1)}"
+                z.writestr(f"{dossier}/{nom}.md", en_markdown(m, lien))
+        for iid in sorted(images):
+            try:
+                type_, contenu = lire_image(iid)
+                z.writestr(f"images/{iid}.{ext[type_]}", contenu)
+            except HTTPException:
+                pass
+    return tampon.getvalue()
+
+def slug_appli():
+    return re.sub(r"[^a-z0-9]+", "-", apparence()[0].lower()).strip("-") or "codexyon"
+
+@app.get("/api/export")
+def exporter(request: Request):
+    u = utilisateur(request, "admin")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+    contenu = construire_export(perso)
+    audit("export", u["login"], ip_client(request), memos=len(perso["memos"]))
+    nom = slug_appli()
+    return Response(contenu, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{nom}-export-{time.strftime("%Y-%m-%d")}.zip"'})
+
+@app.post("/api/import")
+def importer(b: dict, request: Request):
+    u = utilisateur(request, "redacteur")
+    fichiers = b.get("fichiers") or []
+    if not isinstance(fichiers, list) or not 1 <= len(fichiers) <= 50: raise HTTPException(400, "Choisis entre 1 et 50 fichiers .md")
+    crees = []
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+        if str(b.get("cat", "")) not in domaines_visibles(u, perso): raise HTTPException(400, "Choisis un domaine")
+        t = int(time.time())
+        for f in fichiers:
+            contenu = str((f or {}).get("contenu", "")).replace("\r\n", "\n")
+            titre = re.sub(r"\.(md|markdown|txt)$", "", str((f or {}).get("nom", "")), flags=re.I).strip()
+            premiere = re.match(r"\s*#\s+(.+?)\s*\n", contenu)
+            if premiere: titre, contenu = premiere.group(1), contenu[premiere.end():]
+            m = valider({"titre": titre[:120], "cat": b["cat"], "md": contenu}, perso, u)
+            m.update(id="memo-" + secrets.token_hex(5), cree=t, modifie=t, auteur=u["login"], auteur_nom=u["nom"], modifie_par=u["nom"])
+            perso["memos"].append(m); crees.append(m["id"])
+        ecrire_memos(cle(), perso)
+    audit("memo_import", u["login"], ip_client(request), nombre=len(crees))
+    return {"ok": True, "crees": crees}
+
+
+# ----------------------------------------------------------------- Paramètres : apparence
+@app.put("/api/parametres/apparence")
+def parametres_apparence(b: dict, request: Request):
+    u = utilisateur(request, "tout")
+    nom = re.sub(r"\s+", " ", str(b.get("nom", ""))).strip()
+    couleur = str(b.get("couleur", "")).strip().lower()
+    if not 2 <= len(nom) <= 40: raise HTTPException(400, "Le nom doit faire entre 2 et 40 caractères")
+    if not re.fullmatch(r"#[0-9a-f]{6}", couleur): raise HTTPException(400, "Couleur invalide (format #rrggbb)")
+    with VERROU_REGLAGES:
+        r = lire_reglages(); r["apparence"] = {"nom": nom, "couleur": couleur}; ecrire_reglages(r)
+    audit("parametres_apparence", u["login"], ip_client(request), nom=nom, couleur=couleur)
+    return {"ok": True}
+
+
+# ----------------------------------------------------------------- Paramètres : sauvegarde vers un partage réseau (SMB)
+SAUV_DEFAUT = {"actif": False, "chemin": "", "utilisateur": "", "domaine": "", "mdp": None, "heure": "02:30", "jours": 14,
+               "lisible": True, "complete": True, "dernier": None, "dernier_jour": ""}
+VERROU_SMB = threading.Lock()
+
+def conf_sauvegarde():
+    return {**SAUV_DEFAUT, **lire_reglages().get("sauvegarde_reseau", {})}
+
+def decouper_chemin(chemin):
+    r"""\\serveur\partage\dossier (ou //serveur/partage/dossier) → (serveur, port, partage, [dossiers])."""
+    parts = [x for x in re.split(r"[\\/]+", chemin.strip()) if x]
+    if not re.match(r"^(\\\\|//)", chemin.strip()) or len(parts) < 2:
+        raise HTTPException(400, "Chemin réseau attendu, par exemple \\\\192.168.1.20\\Sauvegardes\\documentation")
+    hote, port = parts[0], 445
+    m = re.fullmatch(r"([A-Za-z0-9._-]+)(?::(\d{1,5}))?", hote)
+    if not m: raise HTTPException(400, "Nom ou adresse du serveur invalide")
+    if m.group(2): port = int(m.group(2))
+    for x in parts[1:]:
+        if x in (".", "..") or re.search(r'[<>:"|?*\x00-\x1f]', x): raise HTTPException(400, "Le chemin contient un caractère interdit")
+    return m.group(1), port, parts[1], parts[2:]
+
+def valider_sauvegarde(b, actuelle):
+    c = dict(actuelle)
+    c["actif"] = bool(b.get("actif", c["actif"]))
+    c["chemin"] = str(b.get("chemin", c["chemin"])).strip()[:300]
+    c["utilisateur"] = str(b.get("utilisateur", c["utilisateur"])).strip()[:120]
+    c["domaine"] = str(b.get("domaine", c["domaine"])).strip()[:120]
+    c["heure"] = str(b.get("heure", c["heure"])).strip()
+    c["lisible"] = bool(b.get("lisible", c["lisible"])); c["complete"] = bool(b.get("complete", c["complete"]))
+    try: c["jours"] = int(b.get("jours", c["jours"]))
+    except (TypeError, ValueError): raise HTTPException(400, "Nombre de jours invalide")
+    if not 1 <= c["jours"] <= 365: raise HTTPException(400, "Garde entre 1 et 365 jours de sauvegardes")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", c["heure"]): raise HTTPException(400, "Heure attendue au format HH:MM")
+    if not (c["lisible"] or c["complete"]): raise HTTPException(400, "Choisis au moins un contenu à sauvegarder")
+    if c["chemin"] or c["actif"]: decouper_chemin(c["chemin"])
+    if c["actif"] and not c["utilisateur"]: raise HTTPException(400, "Indique l'identifiant du compte qui écrit sur le partage")
+    if b.get("effacer_mdp"): c["mdp"] = None
+    elif b.get("mdp"): c["mdp"] = chiffrer(cle(), str(b["mdp"]).encode())
+    return c
+
+def message_smb(e):
+    t = f"{type(e).__name__} {e}"
+    for motif, texte in (("LogonFailure", "Identifiant ou mot de passe refusé par le serveur"),
+                         ("BadNetworkName", "Partage introuvable sur ce serveur (vérifie le nom du partage)"),
+                         ("0xc000003a", "Partage ou dossier introuvable sur ce serveur (vérifie le chemin)"),
+                         ("0xc0000034", "Partage ou dossier introuvable sur ce serveur (vérifie le chemin)"),
+                         ("AccessDenied", "Accès refusé : ce compte n'a pas le droit d'écrire dans ce dossier"),
+                         ("PasswordExpired", "Le mot de passe de ce compte a expiré"),
+                         ("AccountDisabled", "Ce compte est désactivé sur le serveur"),
+                         ("timed out", "Le serveur ne répond pas (adresse, pare-feu ou port 445 fermé)"),
+                         ("Connection refused", "Connexion refusée (le partage de fichiers n'est pas actif sur ce serveur ?)"),
+                         ("Name or service not known", "Nom de serveur inconnu"), ("No route to host", "Serveur injoignable depuis ce serveur"),
+                         ("DiskFull", "Le disque du partage est plein")):
+        if motif.lower() in t.lower(): return texte
+    return "Erreur de connexion au partage : " + t[:180]
+
+class PartageSMB:
+    """Connexion à un partage Windows / Samba (SMB 2 ou 3), refermée à la sortie."""
+    def __init__(self, conf, mdp=None):
+        self.hote, self.port, self.partage, self.dossiers = decouper_chemin(conf["chemin"])
+        if mdp is None: mdp = dechiffrer(cle(), conf["mdp"]).decode() if conf.get("mdp") else ""
+        self.ident = (conf["domaine"] + "\\" + conf["utilisateur"]) if conf.get("domaine") else conf["utilisateur"]
+        self.mdp = mdp
+        self.base = "\\\\" + "\\".join([self.hote, self.partage] + self.dossiers)
+    def __enter__(self):
+        import smbclient
+        self.smb = smbclient
+        VERROU_SMB.acquire()
+        try:
+            smbclient.reset_connection_cache()
+            smbclient.register_session(self.hote, username=self.ident or None, password=self.mdp or None, port=self.port, connection_timeout=10)
+            smbclient.makedirs(self.base, exist_ok=True, port=self.port)
+        except BaseException:
+            self.__exit__(); raise
+        return self
+    def __exit__(self, *a):
+        try: self.smb.reset_connection_cache()
+        except Exception: pass
+        VERROU_SMB.release()
+    def chemin(self, nom): return self.base + "\\" + nom
+    def ecrire(self, nom, donnees):
+        with self.smb.open_file(self.chemin(nom), mode="wb", port=self.port) as f: f.write(donnees)
+    def lister(self): return self.smb.listdir(self.base, port=self.port)
+    def supprimer(self, nom): self.smb.remove(self.chemin(nom), port=self.port)
+
+MOTIF_ARCHIVE = re.compile(r"^.+-(\d{4}-\d{2}-\d{2})_\d{6}-(memos\.zip|complete\.tar\.gz)$")
+
+def archive_complete():
+    """Le dossier des données (mémos chiffrés, images, comptes, journal), tel quel : restaurable, illisible sans la clé."""
+    tampon = io.BytesIO()
+    with ETAT.verrou, VERROU_COMPTES, tarfile.open(fileobj=tampon, mode="w:gz") as t:
+        for f in sorted(DATA.rglob("*")):
+            if f.is_file() and not f.name.endswith(".tmp"): t.add(f, arcname="data/" + str(f.relative_to(DATA)))
+    return tampon.getvalue()
+
+def faire_sauvegarde_reseau(qui="systeme"):
+    conf = conf_sauvegarde(); t = int(time.time())
+    horo = time.strftime("%Y-%m-%d_%H%M%S", time.localtime(t)); prefixe = slug_appli()
+    resultat = {"t": t, "ok": False, "fichiers": [], "taille": 0, "message": ""}
+    try:
+        fichiers = []
+        if conf["lisible"]:
+            with ETAT.verrou: perso = lire_memos(cle())
+            fichiers.append((f"{prefixe}-{horo}-memos.zip", construire_export(perso)))
+        if conf["complete"]:
+            fichiers.append((f"{prefixe}-{horo}-complete.tar.gz", archive_complete()))
+        with PartageSMB(conf) as p:
+            for nom, donnees in fichiers:
+                p.ecrire(nom, donnees); resultat["fichiers"].append(nom); resultat["taille"] += len(donnees)
+            limite = time.strftime("%Y-%m-%d", time.localtime(t - conf["jours"] * 86400))
+            supprimes = 0
+            for nom in p.lister():
+                m = MOTIF_ARCHIVE.match(nom)
+                if m and m.group(1) < limite and nom not in resultat["fichiers"]:
+                    p.supprimer(nom); supprimes += 1
+        resultat.update(ok=True, message=f"{len(fichiers)} fichier{'s' if len(fichiers) > 1 else ''} envoyé{'s' if len(fichiers) > 1 else ''}"
+                        + (f", {supprimes} ancien{'s' if supprimes > 1 else ''} supprimé{'s' if supprimes > 1 else ''}" if supprimes else ""))
+        audit("sauvegarde_reseau", qui, "", fichier=", ".join(resultat["fichiers"]), taille=f"{resultat['taille'] // 1024} Ko")
+    except HTTPException as e:
+        resultat["message"] = e.detail; audit("sauvegarde_reseau_echec", qui, "", erreur=e.detail)
+    except Exception as e:
+        resultat["message"] = message_smb(e); audit("sauvegarde_reseau_echec", qui, "", erreur=resultat["message"])
+    with VERROU_REGLAGES:
+        r = lire_reglages(); s_ = {**SAUV_DEFAUT, **r.get("sauvegarde_reseau", {})}
+        s_["dernier"] = resultat; s_["dernier_jour"] = time.strftime("%Y-%m-%d", time.localtime(t))
+        r["sauvegarde_reseau"] = s_; ecrire_reglages(r)
+    return resultat
+
+def planificateur():
+    """Toutes les 30 s : lance la sauvegarde réseau une fois par jour, à l'heure choisie."""
+    while True:
+        time.sleep(30)
+        try:
+            c = conf_sauvegarde()
+            if c["actif"] and time.strftime("%H:%M") >= c["heure"] and c.get("dernier_jour") != time.strftime("%Y-%m-%d"):
+                faire_sauvegarde_reseau()
+        except Exception as e:
+            print("Planificateur de sauvegarde :", e, flush=True)
+
+def sauvegarde_publique(c):
+    return {k: c[k] for k in ("actif", "chemin", "utilisateur", "domaine", "heure", "jours", "lisible", "complete", "dernier")} | {"mdp_enregistre": bool(c.get("mdp"))}
+
+@app.get("/api/parametres")
+def parametres(request: Request):
+    u = utilisateur(request, "admin")
+    nom, couleur = apparence()
+    return {"apparence": {"nom": nom, "couleur": couleur}, "sauvegarde": sauvegarde_publique(conf_sauvegarde()) if u["role"] == "tout" else None,
+            "modifiable": u["role"] == "tout"}
+
+@app.put("/api/parametres/sauvegarde")
+def parametres_sauvegarde(b: dict, request: Request):
+    u = utilisateur(request, "tout")
+    with VERROU_REGLAGES:
+        r = lire_reglages(); c = valider_sauvegarde(b, {**SAUV_DEFAUT, **r.get("sauvegarde_reseau", {})})
+        if c["actif"] and not c["mdp"]: raise HTTPException(400, "Indique le mot de passe du compte")
+        r["sauvegarde_reseau"] = c; ecrire_reglages(r)
+    audit("parametres_sauvegarde", u["login"], ip_client(request), actif=c["actif"], chemin=c["chemin"])
+    return {"ok": True, "sauvegarde": sauvegarde_publique(c)}
+
+@app.post("/api/parametres/sauvegarde/tester")
+def parametres_tester(b: dict, request: Request):
+    utilisateur(request, "tout")
+    c = valider_sauvegarde({**b, "actif": False}, conf_sauvegarde())
+    mdp = str(b["mdp"]) if b.get("mdp") else None
+    if mdp is None and not c.get("mdp"): raise HTTPException(400, "Indique le mot de passe du compte")
+    try:
+        with PartageSMB(c, mdp) as p:
+            essai = f".test-{secrets.token_hex(4)}.txt"
+            p.ecrire(essai, b"Test d'ecriture de la sauvegarde. Ce fichier peut etre supprime.\r\n"); p.supprimer(essai)
+    except HTTPException: raise
+    except Exception as e:
+        return {"ok": False, "message": message_smb(e)}
+    return {"ok": True, "message": f"Connexion réussie : écriture possible dans {p.base}"}
+
+@app.post("/api/parametres/sauvegarde/lancer")
+def parametres_lancer(request: Request):
+    u = utilisateur(request, "tout")
+    c = conf_sauvegarde()
+    if not c["chemin"] or not c.get("mdp"): raise HTTPException(400, "Enregistre d'abord le chemin, l'identifiant et le mot de passe")
+    return faire_sauvegarde_reseau(u["login"])
 
 
 @app.post("/api/apercu")
@@ -517,7 +902,9 @@ def lire_domaine(b, defaut=None):
     couleur = str(b.get("couleur", (defaut or {}).get("couleur", ""))).strip()
     if not 2 <= len(nom) <= 60: raise HTTPException(400, "Le nom du domaine doit faire entre 2 et 60 caractères")
     if not COULEUR_OK.fullmatch(couleur): raise HTTPException(400, "Couleur invalide (format #rrggbb)")
-    return nom, desc, couleur.lower()
+    acces = str(b.get("acces", (defaut or {}).get("acces", "tous")))
+    if acces not in ACCES: raise HTTPException(400, "Accès inconnu")
+    return nom, desc, couleur.lower(), acces
 
 def nom_pris(perso, nom, sauf=None):
     return any(c["nom"].lower() == nom.lower() and c["id"] != sauf for c in perso["categories"])
@@ -528,17 +915,17 @@ def domaines_liste(request: Request):
     with ETAT.verrou:
         perso = lire_memos(cle())
     nb = lambda cid: sum(1 for m in perso["memos"] if m["cat"] == cid)
-    return {"domaines": [dict(c, memos=nb(c["id"])) for c in perso["categories"]], "couleurs": COULEURS}
+    return {"domaines": [dict(c, memos=nb(c["id"]), acces=c.get("acces", "tous")) for c in perso["categories"]], "couleurs": COULEURS}
 
 @app.post("/api/domaines")
 def domaine_creer(b: dict, request: Request):
     u = utilisateur(request, "admin")
     with ETAT.verrou:
         perso = lire_memos(cle())
-        nom, desc, couleur = lire_domaine(b, {"couleur": COULEURS[len(perso["categories"]) % len(COULEURS)]})
+        nom, desc, couleur, acces = lire_domaine(b, {"couleur": COULEURS[len(perso["categories"]) % len(COULEURS)]})
         if nom_pris(perso, nom): raise HTTPException(400, "Un domaine porte déjà ce nom")
         cid = "equipe-" + secrets.token_hex(4)
-        perso["categories"].append({"id": cid, "nom": nom, "couleur": couleur, "desc": desc or "Mémos de l'équipe"})
+        perso["categories"].append({"id": cid, "nom": nom, "couleur": couleur, "desc": desc or "Mémos de l'équipe", "acces": acces})
         ecrire_memos(cle(), perso)
     audit("domaine_creation", u["login"], ip_client(request), domaine=nom)
     return {"ok": True, "id": cid}
@@ -550,9 +937,9 @@ def domaine_modifier(cid: str, b: dict, request: Request):
         perso = lire_memos(cle())
         c = next((x for x in perso["categories"] if x["id"] == cid), None)
         if not c: raise HTTPException(404, "Domaine introuvable")
-        nom, desc, couleur = lire_domaine(b, c)
+        nom, desc, couleur, acces = lire_domaine(b, c)
         if nom_pris(perso, nom, sauf=cid): raise HTTPException(400, "Un domaine porte déjà ce nom")
-        c.update(nom=nom, desc=desc or "Mémos de l'équipe", couleur=couleur)
+        c.update(nom=nom, desc=desc or "Mémos de l'équipe", couleur=couleur, acces=acces)
         ecrire_memos(cle(), perso)
     audit("domaine_modification", u["login"], ip_client(request), domaine=nom)
     return {"ok": True}
@@ -600,6 +987,8 @@ def utilisateur_creer(b: dict, request: Request):
         raise HTTPException(400, "Indique le nom complet")
     if role not in ROLES:
         raise HTTPException(400, "Rôle inconnu")
+    if not peut_gerer(moi, role):
+        raise HTTPException(403, "Seul un compte « Tout » peut créer un administrateur")
     mdp = mdp_temporaire(); sel = os.urandom(16)
     with VERROU_COMPTES:
         d = lire_comptes()
@@ -619,20 +1008,23 @@ def _modifier(request, login, action):
         if not c:
             raise HTTPException(404, "Compte introuvable")
         soi = moi["source"] == "compte" and moi["login"].lower() == login.lower()
-        detail = action(d, c, soi)
+        if not soi and not peut_gerer(moi, c["role"]):
+            raise HTTPException(403, "Seul un compte « Tout » peut modifier un administrateur")
+        detail = action(d, c, soi, moi)
         ecrire_comptes(d)
     return moi, c, detail
 
 @app.put("/api/utilisateurs/{login}")
 def utilisateur_modifier(login: str, b: dict, request: Request):
-    def action(d, c, soi):
+    def action(d, c, soi, moi):
         if "nom" in b:
             nom = re.sub(r"\s+", " ", str(b["nom"])).strip()[:80]
             if len(nom) < 2: raise HTTPException(400, "Indique le nom complet")
             c["nom"] = nom
         if "role" in b:
             if b["role"] not in ROLES: raise HTTPException(400, "Rôle inconnu")
-            if soi and b["role"] != "admin": raise HTTPException(400, "Tu ne peux pas retirer ton propre rôle d'administrateur")
+            if soi and b["role"] != c["role"]: raise HTTPException(400, "Tu ne peux pas changer ton propre rôle")
+            if not peut_gerer(moi, b["role"]): raise HTTPException(403, "Seul un compte « Tout » peut donner ce rôle")
             c["role"] = b["role"]
         if "actif" in b:
             if soi and not b["actif"]: raise HTTPException(400, "Tu ne peux pas désactiver ton propre compte")
@@ -646,7 +1038,7 @@ def utilisateur_modifier(login: str, b: dict, request: Request):
 @app.post("/api/utilisateurs/{login}/reinitialiser")
 def utilisateur_reinitialiser(login: str, request: Request):
     mdp = mdp_temporaire()
-    def action(d, c, soi):
+    def action(d, c, soi, moi):
         sel = os.urandom(16); c.update(sel=b64(sel), hash=b64(hacher(mdp, sel)), doit_changer=True)
     moi, c, _ = _modifier(request, login, action)
     fermer_sessions(c["login"])
@@ -659,8 +1051,10 @@ def utilisateur_supprimer(login: str, request: Request):
     if moi["source"] == "compte" and moi["login"].lower() == login.lower():
         raise HTTPException(400, "Tu ne peux pas supprimer ton propre compte")
     with VERROU_COMPTES:
-        d = lire_comptes(); c = d["comptes"].pop(login.lower(), None)
+        d = lire_comptes(); c = d["comptes"].get(login.lower())
         if not c: raise HTTPException(404, "Compte introuvable")
+        if not peut_gerer(moi, c["role"]): raise HTTPException(403, "Seul un compte « Tout » peut supprimer un administrateur")
+        del d["comptes"][login.lower()]
         ecrire_comptes(d)
     fermer_sessions(c["login"])
     audit("utilisateur_suppression", moi["login"], ip_client(request), cible=c["login"])
@@ -717,6 +1111,7 @@ def main():
         definir_admin(os.environ.get("CODEX_ADMIN_MDP", "")); print("Mot de passe du compte administrateur changé.")
     else:
         import uvicorn
+        threading.Thread(target=planificateur, daemon=True, name="sauvegarde").start()
         uvicorn.run(app, host=CFG["hote"], port=int(CFG["port"]), proxy_headers=False, server_header=False, log_level="warning")
 
 

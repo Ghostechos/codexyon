@@ -43,9 +43,11 @@ rep('url !== "/api/connexion" && url !== "/api/motdepasse"', 'url !== "/api/conn
 # ---------------------------------------------------------------- utilisateur connecté et rôles
 rep('let D = {categories: [], fiches: [], glossaire: []};', '''let D = {categories: [], fiches: [], glossaire: []};
 let MOI = null;
-const ROLES = {lecteur: "Lecteur", redacteur: "Rédacteur", admin: "Administrateur"};
-const peut = role => MOI && ["lecteur", "redacteur", "admin"].indexOf(MOI.role) >= ["lecteur", "redacteur", "admin"].indexOf(role);
-const peutSupprimer = f => MOI && (MOI.role === "admin" || (MOI.role === "redacteur" && f.auteur === MOI.login));''')
+const ROLES = {lecteur: "Lecteur", redacteur: "Rédacteur", admin: "Administrateur", tout: "Tout"};
+const ORDRE_ROLES = ["lecteur", "redacteur", "admin", "tout"];
+const peut = role => MOI && ORDRE_ROLES.indexOf(MOI.role) >= ORDRE_ROLES.indexOf(role);
+const peutGerer = role => MOI && (MOI.role === "tout" || !["admin", "tout"].includes(role));
+const peutSupprimer = f => MOI && (peut("admin") || (MOI.role === "redacteur" && f.auteur === MOI.login));''')
 rep('''sidebar = function(route){ sidebarBase(route);
   $("#side").insertAdjacentHTML("beforeend", `<div class="navgroup compte"><div class="navtitle">Compte</div>
     <button class="nav" type="button" onclick="document.body.classList.remove('menu');$('#pwBtn').click()"><svg><use href="#i-key"/></svg>Changer le mot de passe</button>
@@ -126,6 +128,7 @@ rep('''  else if(r === "mesmemos") vueMesMemos();''', '''  else if(r === "mesmem
 
 exec(Path(__file__).with_name("entreprise_utilisateurs.py").read_text(encoding="utf-8"))
 exec(Path(__file__).with_name("entreprise_domaines.py").read_text(encoding="utf-8"))
+exec(Path(__file__).with_name("entreprise_fonctions.py").read_text(encoding="utf-8"))
 
 assert "Codexyon" not in s, [m.start() for m in re.finditer("Codexyon", s)][:5]
 assert "__NOM_APPLI__" in s and "__INITIALE__" in s

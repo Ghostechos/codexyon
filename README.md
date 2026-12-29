@@ -10,9 +10,17 @@ Le nom affiché, la couleur et les droits se choisissent à l'installation. Vous
 
 - **Part de zéro** : au premier démarrage, l'appli installe 4 domaines et 6 fiches d'exemple (bien démarrer, Linux, réseau, cybersécurité) et un petit glossaire. Ce sont des mémos ordinaires : l'administrateur les modifie ou les supprime librement. Votre équipe écrit le reste.
 - **Mémos d'équipe** : chaque rédacteur ajoute ses procédures en Markdown, avec un modèle « Commandes / Bonnes pratiques » et un aperçu. Elles apparaissent dans les domaines, la recherche et l'index, avec leur auteur.
-- **Panneau Domaines** pour les administrateurs : créer les domaines, changer leur nom, leur description et leur couleur, les supprimer (avec leurs mémos si besoin). Les domaines d'exemple se gèrent exactement comme les autres.
-- **Panneau Utilisateurs** pour les administrateurs : créer les comptes, choisir leur rôle, les désactiver, leur donner un nouveau mot de passe, les supprimer.
+- **Images** dans les mémos : coller une capture d'écran (`Ctrl + V`), la glisser ou la choisir. Elles sont chiffrées sur le disque comme les mémos.
+- **Historique** de chaque mémo : les 20 dernières versions, avec qui a modifié quoi et quand, et un bouton pour revenir en arrière.
+- **Export et import** : télécharger un mémo en `.md`, exporter tous les mémos et leurs images en `.zip`, importer des fichiers Markdown existants.
+- **Paramètres**, pour les administrateurs, avec des onglets :
+  - **Apparence** : nom de l'appli et couleur du thème, modifiables à tout moment ;
+  - **Utilisateurs** : créer les comptes, choisir leur rôle, les désactiver, leur donner un nouveau mot de passe, les supprimer ;
+  - **Domaines** : créer, renommer, changer la couleur, choisir **qui les voit** (tout le monde, rédacteurs et admins, ou admins seulement), exporter ;
+  - **Sauvegarde** : copie chaque nuit vers un **partage Windows ou Samba** (`\\serveur\partage\dossier`, identifiant, mot de passe), avec un bouton pour tester la connexion ;
+  - **Journal** d'activité.
 - **Recherche instantanée** (`Ctrl + K`), favoris, fiches récentes, impression, mode sombre et mode clair.
+- **Sauvegarde** au choix : votre logiciel habituel, la copie vers un partage réseau réglée dans Paramètres, ou une sauvegarde locale facultative proposée à l'installation.
 - **Utilisable sur téléphone** et installable sur l'écran d'accueil.
 
 ## Sécurité
@@ -20,8 +28,8 @@ Le nom affiché, la couleur et les droits se choisissent à l'installation. Vous
 | | |
 |---|---|
 | Connexion | Comptes créés par un administrateur, avec un **mot de passe temporaire à changer à la première connexion**. Mots de passe hachés avec scrypt, jamais stockés en clair |
-| Droits | Trois rôles (lecteur, rédacteur, administrateur), choisis dans le panneau Utilisateurs. Un changement de rôle ou une désactivation s'applique tout de suite |
-| Données | Mémos **chiffrés sur le disque** (AES-256-GCM) avec une clé serveur rangée à part, et 20 versions précédentes conservées |
+| Droits | Quatre rôles (Lecteur, Rédacteur, Administrateur et **Tout**, qui regroupe tous les droits et seul gère les administrateurs), choisis dans Paramètres > Utilisateurs, et des domaines réservés aux rédacteurs ou aux admins. Tout est vérifié par le serveur |
+| Données | Mémos et images **chiffrés sur le disque** (AES-256-GCM) avec une clé serveur rangée à part, historique de 20 versions par mémo, **sauvegarde chaque nuit** |
 | Attaques | Limite d'essais par adresse et par compte, sessions à durée limitée, protection CSRF, en-têtes de sécurité, HTML brut interdit dans les mémos |
 | Traçabilité | **Journal d'audit** (connexions, échecs, créations, modifications, suppressions) dans un fichier, dans les journaux du service, et consultable par les administrateurs |
 | Réseau | Accès limité aux réseaux autorisés (réseaux privés par défaut) ; à placer derrière un reverse proxy **HTTPS** |
@@ -54,9 +62,10 @@ Il pose ensuite les mêmes questions dans les deux cas :
 - nom de l'appli ;
 - **port** : il propose un port libre et refuse un port déjà pris ;
 - couleur ;
-- identifiant et mot de passe du compte administrateur principal.
+- identifiant et mot de passe du compte administrateur principal ;
+- **sauvegarde locale**, facultative (non par défaut) : le dossier, l'heure et le nombre de jours à garder.
 
-Il installe et démarre ensuite l'appli. En mode Docker, il propose d'installer Docker s'il n'est pas déjà là. À la fin, il affiche l'adresse et l'**arborescence de ce qui a été installé**. Connectez-vous avec le compte administrateur, puis créez les comptes de l'équipe dans le menu **Utilisateurs**.
+Il installe et démarre ensuite l'appli. En mode Docker, il propose d'installer Docker s'il n'est pas déjà là. À la fin, il affiche l'adresse et l'**arborescence de ce qui a été installé**. Connectez-vous avec le compte administrateur, puis créez les comptes de l'équipe dans **Paramètres**, onglet **Utilisateurs**.
 
 | | Service Linux | Docker |
 |---|---|---|
@@ -91,7 +100,7 @@ codexyon/
 ├── tests/                   tests automatiques (pytest)
 ├── Dockerfile               image Docker
 ├── docker-compose.yml       conteneur et ses protections
-├── deploiement/             script de démarrage du conteneur
+├── deploiement/             démarrage du conteneur, sauvegarde et restauration
 ├── config.example.json      exemple de configuration commenté dans docs/installation.md
 ├── .env.example             exemple pour Docker à la main (port, mot de passe admin)
 ├── config/  data/           vides : pour Docker à la main, jamais envoyés sur Git
@@ -100,19 +109,21 @@ codexyon/
 
 ## Captures
 
-| Connexion | Mémo d'équipe | Journal d'activité |
+| Connexion | Mémo avec une image | Historique d'un mémo |
 |---|---|---|
-| ![](docs/captures/connexion.png) | ![](docs/captures/memo-equipe.png) | ![](docs/captures/journal.png) |
+| ![](docs/captures/connexion.png) | ![](docs/captures/memo-image.png) | ![](docs/captures/historique.png) |
 
-| Panneau Domaines | Panneau Utilisateurs | Première connexion |
+| Paramètres : sauvegarde réseau | Paramètres : utilisateurs | Paramètres : domaines |
 |---|---|---|
-| ![](docs/captures/domaines.png) | ![](docs/captures/utilisateurs.png) | ![](docs/captures/premiere-connexion.png) |
+| ![](docs/captures/parametres-sauvegarde.png) | ![](docs/captures/utilisateurs.png) | ![](docs/captures/domaines.png) |
 
 *Les captures montrent une installation de démonstration nommée « DocIT Acme ».*
 
 ## Documentation
 
 - [Installation, HTTPS, mise à jour et Docker à la main](docs/installation.md)
+- [Écrire des mémos : images, historique, export et import](docs/memos.md)
+- [Paramètres : apparence et sauvegarde vers un partage réseau](docs/parametres.md)
 - [Gérer les domaines](docs/domaines.md)
 - [Gérer les utilisateurs](docs/utilisateurs.md)
 - [Exploitation : sauvegarde, restauration, journal, dépannage](docs/exploitation.md)

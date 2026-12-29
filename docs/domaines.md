@@ -11,10 +11,17 @@ Au **premier démarrage**, l'appli installe 4 domaines (Bien démarrer, Linux, R
 
 ## Le panneau Domaines
 
-Il est réservé aux **administrateurs** : menu de gauche, puis **Domaines**.
+Il est réservé aux **administrateurs** : menu de gauche, **Paramètres**, onglet **Domaines**.
 
 - **Créer** : un nom (par exemple « Sauvegardes »), une courte description et une couleur, puis **Créer le domaine**. Il apparaît tout de suite dans le menu, même vide.
-- **Modifier** : changer le nom, la description ou la couleur.
+- **Modifier** : changer le nom, la description, la couleur ou l'accès.
+- **Visible par** : qui voit le domaine et ses mémos.
+  - **Tout le monde** (par défaut) ;
+  - **Rédacteurs et administrateurs** : les lecteurs ne le voient pas du tout ;
+  - **Administrateurs seulement** : pour les procédures sensibles (comptes à privilèges, incidents).
+
+  Un petit cadenas l'indique dans le menu. Le serveur vérifie l'accès à chaque requête : un domaine caché n'est même pas envoyé au navigateur.
+- **Exporter tous les mémos (.zip)** : un dossier par domaine, un fichier `.md` par mémo, et les images. Utile pour archiver ou changer d'outil.
 - **Supprimer** :
   - un domaine vide est supprimé tout de suite ;
   - un domaine qui contient des mémos demande une confirmation, puis est supprimé **avec ses mémos**, pour tout le monde. Pour garder des mémos, déplacez-les d'abord dans un autre domaine (bouton **Modifier** du mémo).

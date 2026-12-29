@@ -5,3 +5,5 @@ pydantic==2.14.4
 uvicorn==0.58.0
 cryptography==51.0.1
 Markdown==3.11.5
+smbprotocol==1.18.0
+pyspnego==0.13.0

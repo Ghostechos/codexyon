@@ -12,7 +12,8 @@ sudo bash install.sh                 # menu : 1 = service Linux, 2 = Docker
 | Application | `/opt/codexyon/app` (version précédente dans `/opt/codexyon/app.ancien`) |
 | Configuration | `/etc/codexyon/config.json` (root, lisible par le service) |
 | Clé de données | `/etc/codexyon/cle-donnees` |
-| Données (mémos chiffrés, comptes, journal) | `/var/lib/codexyon` |
+| Données (mémos et images chiffrés, comptes, journal) | `/var/lib/codexyon` |
+| Sauvegarde automatique | `/etc/codexyon/sauvegarde.conf`, minuteur `codexyon-sauvegarde.timer`, commandes `codexyon-sauvegarde` et `codexyon-restaurer` (voir [exploitation.md](exploitation.md)) |
 | Service | `codexyon` (compte système `codexyon`, sans connexion possible, service systemd durci) |
 
 Les commandes utiles :

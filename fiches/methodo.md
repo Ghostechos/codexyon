@@ -6,15 +6,15 @@ Cette appli rassemble la documentation technique de l'équipe. Elle démarre pre
 
 | Élément | À quoi ça sert |
 |---|---|
-| **Domaines** | Les grandes rubriques (Linux, Réseau…). Les administrateurs les créent dans le menu **Domaines** |
+| **Domaines** | Les grandes rubriques (Linux, Réseau…). Les administrateurs les créent dans **Paramètres**, onglet **Domaines** |
 | **Mémos** | Les procédures de l'équipe, rangées dans un domaine. Les rédacteurs les écrivent avec **Nouveau mémo** |
 | **Glossaire** | Les sigles et termes techniques, avec un lien vers la fiche qui en parle |
 | **Recherche** | `Ctrl + K` cherche dans les titres, les commandes et le texte |
 
 ## Pour démarrer
 
-1. Un administrateur crée les comptes de l'équipe dans **Utilisateurs**.
-2. Il crée les domaines dont l'équipe a besoin dans **Domaines**, et renomme ou supprime ces domaines d'exemple s'ils ne servent pas.
+1. Un administrateur crée les comptes de l'équipe dans **Paramètres**, onglet **Utilisateurs**.
+2. Il crée les domaines dont l'équipe a besoin dans l'onglet **Domaines**, et renomme ou supprime ces domaines d'exemple s'ils ne servent pas.
 3. Les rédacteurs écrivent les premiers mémos : une procédure qu'on refait souvent, un dépannage qui a pris du temps, la liste des serveurs.
 
 ## Bonnes pratiques

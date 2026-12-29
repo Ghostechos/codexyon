@@ -128,7 +128,8 @@ if [[ -z "$MODE" ]]; then
     done
   fi
 fi
-if [[ $MODE == systeme ]]; then TOTAL=6; CFG="$ETC/config.json"; else TOTAL=5; CFG="$DOCK/config/config.json"; fi
+if [[ $MODE == systeme ]]; then TOTAL=7; CFG="$ETC/config.json"; SAUV_CONF="$ETC/sauvegarde.conf"; DONNEES="$DATA"
+else TOTAL=6; CFG="$DOCK/config/config.json"; SAUV_CONF="$DOCK/sauvegarde.conf"; DONNEES="$DOCK/data"; fi
 [[ -f "$CFG" ]] && NOUVELLE=0 || NOUVELLE=1
 
 # ------------------------------------------------------------- questions (communes aux deux modes)
@@ -187,6 +188,55 @@ else
     [[ "$S1" == "$S2" && ${#S1} -ge 12 ]] && break
     echo -e "      ${R}Mots de passe différents ou trop courts.${N}"
   done
+fi
+
+# ------------------------------------------------------------- sauvegarde automatique (questions)
+question_sauvegarde() {   # $1 = réponse proposée (o/n), ou « modifier » pour passer directement aux réglages
+  local r=o
+  if [[ "${1:-o}" != modifier ]]; then
+    echo
+    echo -e "      ${B}Sauvegarde locale${N} ${G}(facultatif) : chaque nuit, une archive des données dans un dossier de ce serveur.${N}"
+    echo -e "      ${G}Inutile si l'entreprise sauvegarde déjà ce serveur. Une copie vers un partage Windows ou Samba${N}"
+    echo -e "      ${G}se règle aussi plus tard dans l'appli : Paramètres, onglet Sauvegarde.${N}"
+    r="$(demander "Activer la sauvegarde locale ? (o/n)" "${1:-n}")"
+  fi
+  if [[ ! "$r" =~ ^[oOyY] ]]; then SAUV_ACTIVE=0; return; fi
+  SAUV_ACTIVE=1
+  while true; do
+    SAUV_DOSSIER="$(demander "Dossier des sauvegardes (idéalement un autre disque ou un partage réseau monté)" "${SAUV_DOSSIER:-/var/backups/codexyon}")"
+    SAUV_DOSSIER="${SAUV_DOSSIER%/}"
+    if [[ "$SAUV_DOSSIER" != /* ]]; then echo -e "      ${R}Donne un chemin complet, qui commence par /.${N}"
+    elif [[ "$SAUV_DOSSIER/" == "$DONNEES/"* ]]; then echo -e "      ${R}Pas dans le dossier des données lui-même : choisis un autre dossier.${N}"
+    elif [[ ! "$SAUV_DOSSIER" =~ ^[A-Za-z0-9._/@+-]+$ ]]; then echo -e "      ${R}Évite les espaces et les caractères spéciaux dans le chemin.${N}"
+    else break; fi
+  done
+  while true; do
+    SAUV_HEURE="$(demander "Heure de la sauvegarde (HH:MM)" "${SAUV_HEURE:-02:30}")"
+    [[ "$SAUV_HEURE" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] && break
+    echo -e "      ${R}Format attendu : 02:30, 23:15…${N}"
+  done
+  while true; do
+    SAUV_JOURS="$(demander "Nombre de jours de sauvegardes à garder" "${SAUV_JOURS:-14}")"
+    [[ "$SAUV_JOURS" =~ ^[0-9]+$ ]] && (( SAUV_JOURS >= 1 && SAUV_JOURS <= 365 )) && break
+    echo -e "      ${R}Un nombre entre 1 et 365.${N}"
+  done
+}
+SAUV_ACTIVE=""
+if [[ -f "$SAUV_CONF" ]]; then
+  reglage() { sed -n "s/^$1=//p" "$SAUV_CONF" | head -n 1; }
+  SAUV_ACTIVE="$(reglage ACTIVE)"; SAUV_DOSSIER="$(reglage DOSSIER)"
+  SAUV_HEURE="$(reglage HEURE)"; SAUV_HEURE="${SAUV_HEURE:-02:30}"; SAUV_JOURS="$(reglage JOURS)"; SAUV_JOURS="${SAUV_JOURS:-14}"
+  echo
+  if [[ "$SAUV_ACTIVE" == 1 ]]; then
+    echo -e "      ${B}Sauvegarde locale${N} : chaque nuit à $SAUV_HEURE vers $SAUV_DOSSIER, $SAUV_JOURS jours gardés"
+    r="$(demander "Garder ces réglages ? (o = garder, m = modifier, n = désactiver)" "o")"
+    case "$r" in [mM]*) question_sauvegarde modifier ;; [nN]*) SAUV_ACTIVE=0 ;; *) ;; esac
+  else
+    echo -e "      ${B}Sauvegarde locale${N} : désactivée"
+    question_sauvegarde n
+  fi
+else
+  question_sauvegarde n
 fi
 
 attendre() {   # attend que l'appli réponde sur le port
@@ -312,6 +362,67 @@ UNIT
   ok "L'application répond sur le port $PORT"
 }
 
+# =====================================================================
+#  Sauvegarde automatique (les deux modes) : minuteur systemd sur le serveur
+# =====================================================================
+installer_sauvegarde() {
+  etape "Sauvegarde locale"
+  install -m 755 "$SRC/deploiement/sauvegarde.sh" /usr/local/sbin/codexyon-sauvegarde
+  install -m 755 "$SRC/deploiement/restaurer.sh" /usr/local/sbin/codexyon-restaurer
+  ( umask 077; cat > "$SAUV_CONF" <<CONF
+# Réglages de la sauvegarde automatique (écrits par install.sh ; relance-le pour les changer)
+ACTIVE=$SAUV_ACTIVE
+MODE=$MODE
+DONNEES=$DONNEES
+DOSSIER=${SAUV_DOSSIER:-/var/backups/codexyon}
+HEURE=${SAUV_HEURE:-02:30}
+JOURS=${SAUV_JOURS:-14}
+DOCK=$DOCK
+CONF
+  )
+  if [[ "$SAUV_ACTIVE" != 1 ]]; then
+    systemctl disable --now codexyon-sauvegarde.timer >/dev/null 2>&1 || true
+    info "Pas de sauvegarde locale (relance le script pour l'activer). Sauvegarde vers un partage réseau : Paramètres > Sauvegarde."
+    return
+  fi
+  cat > /etc/systemd/system/codexyon-sauvegarde.service <<UNIT
+[Unit]
+Description=Sauvegarde de Codexyon
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/codexyon-sauvegarde $SAUV_CONF
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateTmp=yes
+UNIT
+  cat > /etc/systemd/system/codexyon-sauvegarde.timer <<UNIT
+[Unit]
+Description=Sauvegarde de Codexyon chaque nuit
+
+[Timer]
+OnCalendar=*-*-* $SAUV_HEURE:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now codexyon-sauvegarde.timer >/dev/null 2>&1 || stop "impossible d'activer le minuteur de sauvegarde"
+  ok "Sauvegarde chaque nuit à $SAUV_HEURE vers $SAUV_DOSSIER ($SAUV_JOURS jours gardés)"
+  local sortie
+  sortie="$(/usr/local/sbin/codexyon-sauvegarde "$SAUV_CONF" 2>&1)" || stop "la première sauvegarde a échoué : $sortie"
+  ok "Sauvegarde de contrôle faite : $(basename "$(sed -n 's/^Sauvegarde faite : \([^ ]*\).*/\1/p' <<<"$sortie")")"
+}
+
+arbre_sauvegarde() {
+  [[ "$SAUV_ACTIVE" == 1 ]] || return 0
+  branche "" "$SAUV_DOSSIER/"
+  branche "└── " "codexyon-AAAA-MM-JJ…" "une archive par nuit, $SAUV_JOURS jours gardés"
+}
+
 arbre_systeme() {
   echo -e "  ${B}Ce qui a été installé${N}"
   echo
@@ -324,10 +435,12 @@ arbre_systeme() {
   branche "└── " "cle-donnees"       "clé de chiffrement  ← à sauvegarder à part"
   branche "" "$DATA/"
   branche "├── " "memos.enc"         "mémos chiffrés (+ 20 versions)"
+  branche "├── " "images/"           "images des mémos (chiffrées)"
   branche "├── " "utilisateurs.json" "comptes (mots de passe hachés)"
   branche "├── " "admin.json"        "compte administrateur principal"
   branche "└── " "audit.log"         "journal d'activité"
   branche "" "$SERVICE"
+  arbre_sauvegarde
 }
 
 # =====================================================================
@@ -399,13 +512,16 @@ arbre_docker() {
   branche "│   └── " "cle-donnees"    "clé de chiffrement  ← à sauvegarder à part"
   branche "└── " "data/"
   branche "    ├── " "memos.enc"      "mémos chiffrés (+ 20 versions)"
+  branche "    ├── " "images/"        "images des mémos (chiffrées)"
   branche "    ├── " "utilisateurs.json" "comptes (mots de passe hachés)"
   branche "    ├── " "admin.json"     "compte administrateur principal"
   branche "    └── " "audit.log"      "journal d'activité"
+  arbre_sauvegarde
 }
 
 # =====================================================================
 if [[ $MODE == systeme ]]; then installer_systeme; else installer_docker; fi
+installer_sauvegarde
 
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"; IP="${IP:-IP-DU-SERVEUR}"
 ADMIN_ID="$(lire_json "$CFG" "d.get('admin_principal',{}).get('identifiant','admin')")"
@@ -433,11 +549,19 @@ else
   branche "" "cd $DOCK && docker compose logs -f" "journaux en direct"
   branche "" "cd $DOCK && docker compose restart" "après une modification de config.json"
 fi
+if [[ "$SAUV_ACTIVE" == 1 ]]; then
+  branche "" "sudo systemctl start codexyon-sauvegarde" "sauvegarder tout de suite"
+  branche "" "sudo codexyon-restaurer"                "lister et restaurer une sauvegarde"
+fi
 branche "" "sudo bash install.sh"                 "mise à jour (depuis le dossier du dépôt)"
 echo
-echo -e "  ${J}Prochaine étape :${N} connecte-toi avec « $ADMIN_ID » et crée les comptes dans le menu « Utilisateurs »."
+echo -e "  ${J}Prochaine étape :${N} connecte-toi avec « $ADMIN_ID » et crée les comptes dans Paramètres > Utilisateurs."
 if command -v ufw >/dev/null && grep -q "Status: active" <<<"$(ufw status 2>/dev/null)"; then
   echo -e "  ${J}Pare-feu ufw actif :${N} sudo ufw allow from 192.168.0.0/16 to any port $PORT proto tcp"
+fi
+if [[ "$SAUV_ACTIVE" == 1 ]]; then
+  echo -e "  ${J}Important :${N} la clé de chiffrement n'est pas dans les sauvegardes. Garde une copie de"
+  echo -e "  $( [[ $MODE == systeme ]] && echo "$ETC/cle-donnees" || echo "$DOCK/config/cle-donnees") dans ton coffre de mots de passe : sans elle, les sauvegardes sont illisibles."
 fi
 echo -e "  ${J}Avant d'ouvrir l'accès :${N} mets un reverse proxy HTTPS devant (docs/installation.md)."
 echo

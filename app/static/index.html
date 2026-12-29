@@ -285,13 +285,43 @@ tr.alerte td{color:#ffb4a8}
 .etat{font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--bg2);border:1px solid var(--line2)}
 .etat.ok{color:#4fd1a5;border-color:#2c6e5a}.etat.off{color:#ff9b8f;border-color:#7a3b35}.etat.att{color:#ffd27a;border-color:#7a6430}
 .nouvel{display:grid;grid-template-columns:1fr 1fr 180px auto;gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 22px;max-width:1100px}
-.nouvel.dom4{grid-template-columns:1fr 1.4fr auto auto}
+.nouvel.dom4{grid-template-columns:1fr 1.4fr 230px}.nouvel.dom4 .couleurs{grid-column:span 2}.nouvel.dom4 .primary{justify-self:start}
 .teintes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:46px}
 .teintes button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;background:var(--t);cursor:pointer;padding:0}
 .teintes button[aria-pressed="true"]{border-color:var(--text);box-shadow:0 0 0 3px var(--bg)}
 .teintes input[type=color]{width:34px;height:34px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);padding:2px;cursor:pointer}
 .pastille{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:-1px}
 .utab td.d{white-space:normal;color:var(--muted);min-width:180px}
+.fiche img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line2);display:block;margin:14px 0}
+.tools .img{border-style:dashed}
+#mMd.depot{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.envoi{font-size:13.5px;color:var(--faint);margin-top:6px;min-height:18px}
+.role-fixe{font-size:14px;font-weight:600}.protege{font-size:13px;color:var(--faint)}
+.onglets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 26px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
+.onglets a{padding:9px 16px;border-radius:8px;color:var(--muted);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.onglets a:hover{color:var(--text)}.onglets a.on{background:var(--bg2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.reglages{display:grid;gap:18px;max-width:760px}
+.reglages .bloc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.reglages .bloc h2{margin:0 0 4px;font-size:19px}.reglages .bloc>p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.reglages .deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reglages .coche{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px}.reglages .coche input{margin-top:4px;width:17px;height:17px;accent-color:var(--accent)}
+.reglages .coche small{display:block;color:var(--faint);font-size:13.5px}
+.reglages .boutons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}.reglages .boutons .primary{width:auto;padding:0 22px}
+.etat-sauv{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--bg)}
+.etat-sauv b{display:block}.etat-sauv small{color:var(--faint)}
+.etat-sauv.ok{border-color:#2c6e5a}.etat-sauv.ko{border-color:#7a3b35}
+.apercu-nom{display:flex;align-items:center;gap:12px;margin-top:6px;font-weight:700;font-size:20px}
+.apercu-nom i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;font-style:normal;color:#0d1117;font-size:19px}
+@media (max-width:700px){.reglages .deux{grid-template-columns:1fr}}
+.cadenas{width:13px;height:13px;margin-left:6px;opacity:.65;flex:none}
+.acces{font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;border:1px solid var(--line2);white-space:nowrap}
+.acces.r{color:#ffd27a;border-color:#7a6430}.acces.a{color:#ff9b8f;border-color:#7a3b35}
+.version{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 12px}
+.version header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.version header b{font-size:15.5px}.version header small{color:var(--faint);font-size:13.5px;display:block}
+.version .fiche{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.version.actuelle{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.barre-outils{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
 .nouvel .field{margin:0}.nouvel .primary{height:46px;padding:0 18px;width:auto}
 @media (max-width:860px){.nouvel,.nouvel.dom4{grid-template-columns:1fr}}
 .btn.danger:hover{border-color:#ff7a7a;color:#ff7a7a}
@@ -391,6 +421,7 @@ tr.alerte td{color:#ffb4a8}
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></symbol>
   <symbol id="i-az" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l3.5-10L11 17M5.2 13.5h4.6M14 7h6l-6 10h6"/></symbol>
   <symbol id="i-dossier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2.5h7.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></symbol>
@@ -437,9 +468,20 @@ tr.alerte td{color:#ffb4a8}
     <h2>Modifier le domaine</h2>
     <label class="field"><span>Nom</span><input id="dNom" required maxlength="60"></label>
     <label class="field"><span>Description</span><input id="dDesc" maxlength="160" placeholder="Ce qu'on range dans ce domaine"></label>
+    <label class="field"><span>Visible par</span><select id="dAcces"></select></label>
     <div class="field"><span>Couleur</span><div class="teintes" id="dTeintes"></div></div>
     <div class="err" id="domErr" role="alert"></div>
     <div class="actions"><button type="button" class="btn" id="domAnnuler">Annuler</button><button class="primary" id="domGo">Enregistrer</button></div>
+  </form>
+</div>
+<div class="dlg" id="impDlg" role="dialog" aria-label="Importer des fichiers Markdown">
+  <form id="impForm" autocomplete="off">
+    <h2>Importer des fichiers Markdown</h2>
+    <p class="aide">Chaque fichier <code>.md</code> devient un mémo. Son titre est la première ligne <code># Titre</code>, ou à défaut le nom du fichier.</p>
+    <label class="field"><span>Domaine</span><select id="impCat"></select></label>
+    <label class="field"><span>Fichiers</span><input type="file" id="impFichiers" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple required><small>Jusqu'à 50 fichiers à la fois.</small></label>
+    <div class="err" id="impErr" role="alert"></div>
+    <div class="actions"><button type="button" class="btn" id="impAnnuler">Annuler</button><button class="primary" id="impGo">Importer</button></div>
   </form>
 </div>
 <header class="top">
@@ -476,9 +518,11 @@ tr.alerte td{color:#ffb4a8}
 <script>
 let D = {categories: [], fiches: [], glossaire: []};
 let MOI = null;
-const ROLES = {lecteur: "Lecteur", redacteur: "Rédacteur", admin: "Administrateur"};
-const peut = role => MOI && ["lecteur", "redacteur", "admin"].indexOf(MOI.role) >= ["lecteur", "redacteur", "admin"].indexOf(role);
-const peutSupprimer = f => MOI && (MOI.role === "admin" || (MOI.role === "redacteur" && f.auteur === MOI.login));
+const ROLES = {lecteur: "Lecteur", redacteur: "Rédacteur", admin: "Administrateur", tout: "Tout"};
+const ORDRE_ROLES = ["lecteur", "redacteur", "admin", "tout"];
+const peut = role => MOI && ORDRE_ROLES.indexOf(MOI.role) >= ORDRE_ROLES.indexOf(role);
+const peutGerer = role => MOI && (MOI.role === "tout" || !["admin", "tout"].includes(role));
+const peutSupprimer = f => MOI && (peut("admin") || (MOI.role === "redacteur" && f.auteur === MOI.login));
 async function api(m, url, corps){
   const r = await fetch(url, {method: m, headers: {"Content-Type": "application/json", "X-Codex": "1"}, credentials: "same-origin",
     body: corps ? JSON.stringify(corps) : undefined});
@@ -524,7 +568,7 @@ function sidebar(route){
       <a class="nav${on("favoris")}" href="#/favoris"><svg><use href="#i-star"/></svg>Favoris<span class="n">${FAV.length || ""}</span></a>
     </div>
     <div class="navgroup"><div class="navtitle">Domaines</div>
-      ${D.categories.map(c => `<a class="nav${on("cat/" + c.id)}" style="--c:${c.couleur}" href="#/cat/${c.id}"><span class="spine"></span><span class="lbl" title="${esc(c.nom)}">${esc(c.nom)}</span><span class="n">${nb(c.id)}</span></a>`).join("")}
+      ${D.categories.map(c => `<a class="nav${on("cat/" + c.id)}" style="--c:${c.couleur}" href="#/cat/${c.id}"><span class="spine"></span><span class="lbl" title="${esc(c.nom)}">${esc(c.nom)}</span>${c.acces && c.acces !== "tous" ? `<svg class="cadenas" aria-label="accès restreint"><use href="#i-lock"/></svg>` : ""}<span class="n">${nb(c.id)}</span></a>`).join("")}
     </div>`;
 }
 
@@ -846,15 +890,19 @@ const ACTIONS = {connexion: "Connexion", deconnexion: "Déconnexion", connexion_
   utilisateur_creation: "Compte créé", utilisateur_modification: "Compte modifié", utilisateur_reinitialisation: "Mot de passe réinitialisé",
   utilisateur_suppression: "Compte supprimé", mot_de_passe_change: "Mot de passe changé",
   domaine_creation: "Domaine créé", domaine_modification: "Domaine modifié", domaine_suppression: "Domaine supprimé",
+  memo_restauration: "Mémo restauré", memo_import: "Mémos importés", image_envoi: "Image ajoutée", export: "Export des mémos",
+  sauvegarde: "Sauvegarde automatique", sauvegarde_echec: "Sauvegarde ratée",
+  sauvegarde_reseau: "Sauvegarde sur le partage", sauvegarde_reseau_echec: "Sauvegarde sur le partage ratée",
+  parametres_apparence: "Apparence modifiée", parametres_sauvegarde: "Réglages de sauvegarde modifiés",
   memo_creation: "Mémo créé", memo_modification: "Mémo modifié", memo_suppression: "Mémo supprimé"};
 async function vueJournal(){
   if(!peut("admin")) return vueAccueil();
   $("#view").innerHTML = `<div class="pagehead"><div class="crumb"><a href="#/">Accueil</a></div><h1>Journal d'activité</h1><p>Les 300 derniers évènements. Le journal complet est dans le dossier des données (audit.log) et dans les journaux du service.</p></div><div class="empty">Chargement…</div>`;
   try {
     const r = await api("GET", "/api/journal");
-    const alerte = a => /echec|bloquee|sans_groupe|indisponible|suppression|reinitialisation/.test(a);
+    const alerte = a => /echec|bloquee|sans_groupe|indisponible|suppression|reinitialisation|restauration/.test(a);
     $("#view").querySelector(".empty").outerHTML = `<div class="fiche"><table><thead><tr><th>Date</th><th>Action</th><th>Compte</th><th>Adresse</th><th>Détail</th></tr></thead><tbody>${
-      r.lignes.map(l => `<tr${alerte(l.action) ? ' class="alerte"' : ""}><td>${new Date(l.t * 1000).toLocaleString("fr-FR")}</td><td>${esc(ACTIONS[l.action] || l.action)}</td><td>${esc(l.utilisateur)}</td><td>${esc(l.ip)}</td><td>${esc(l.memo ? (FICHE[l.memo]?.titre || l.memo) : l.domaine ? l.domaine + (l.memos_supprimes ? " (avec " + l.memos_supprimes + " mémo" + (l.memos_supprimes > 1 ? "s" : "") + ")" : "") : l.cible ? "→ " + l.cible + (l.role ? " (" + (ROLES[l.role] || l.role) + ")" : "") + (l.actif === false ? " (désactivé)" : l.actif === true ? " (réactivé)" : "") : (l.role ? (ROLES[l.role] || l.role) : (l.erreur || "")))}</td></tr>`).join("")
+      r.lignes.map(l => `<tr${alerte(l.action) ? ' class="alerte"' : ""}><td>${new Date(l.t * 1000).toLocaleString("fr-FR")}</td><td>${esc(ACTIONS[l.action] || l.action)}</td><td>${esc(l.utilisateur)}</td><td>${esc(l.ip)}</td><td>${esc(l.memo ? (FICHE[l.memo]?.titre || l.memo) : /^sauvegarde/.test(l.action) ? (l.fichier || l.erreur || "") + (l.taille ? " (" + l.taille + ")" : "") : l.action === "parametres_apparence" ? (l.nom || "") : l.action === "parametres_sauvegarde" ? (l.chemin || "") + (l.actif ? " (activée)" : " (désactivée)") : l.action === "memo_import" ? l.nombre + " fichier" + (l.nombre > 1 ? "s" : "") : l.domaine ? l.domaine + (l.memos_supprimes ? " (avec " + l.memos_supprimes + " mémo" + (l.memos_supprimes > 1 ? "s" : "") + ")" : "") : l.cible ? "→ " + l.cible + (l.role ? " (" + (ROLES[l.role] || l.role) + ")" : "") + (l.actif === false ? " (désactivé)" : l.actif === true ? " (réactivé)" : "") : (l.role ? (ROLES[l.role] || l.role) : (l.erreur || "")))}</td></tr>`).join("")
       || `<tr><td colspan="5">Aucun évènement.</td></tr>`}</tbody></table></div>`;
   } catch(e){ toast(e.message); }
 }
@@ -904,19 +952,21 @@ async function vueUtilisateurs(){
   if(!peut("admin")) return vueAccueil();
   let U;
   try { U = await api("GET", "/api/utilisateurs"); } catch(e){ return toast(e.message); }
-  const selRole = (login, role) => `<select data-role="${esc(login)}" aria-label="Rôle de ${esc(login)}">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === role ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+  const rolesPossibles = Object.entries(ROLES).filter(([k]) => peutGerer(k));
+  const selRole = (login, role) => !peutGerer(role) || login === MOI.login ? `<span class="role-fixe">${esc(ROLES[role] || role)}</span>`
+    : `<select data-role="${esc(login)}" aria-label="Rôle de ${esc(login)}">${rolesPossibles.map(([k, v]) => `<option value="${k}" ${k === role ? "selected" : ""}>${v}</option>`).join("")}</select>`;
   const etat = c => !c.actif ? '<span class="etat off">Désactivé</span>' : c.doit_changer ? '<span class="etat att">Mot de passe à choisir</span>' : '<span class="etat ok">Actif</span>';
   $("#view").innerHTML = `<div class="pagehead"><div class="crumb"><a href="#/">Accueil</a></div><h1>Utilisateurs</h1>
-    <p>Crée les comptes des personnes qui utilisent ce site et choisis leur rôle. Chaque nouveau compte reçoit un mot de passe temporaire, à changer à la première connexion.</p></div>
+    <p>Crée les comptes des personnes qui utilisent ce site et choisis leur rôle. Chaque nouveau compte reçoit un mot de passe temporaire, à changer à la première connexion.${MOI.role === "tout" ? "" : " Les comptes Administrateur et Tout se gèrent avec un compte « Tout »."}</p></div>
     <form class="nouvel" id="nouvelForm" autocomplete="off">
       <label class="field"><span>Nom complet</span><input id="nNom" required maxlength="80" placeholder="Prénom Nom"></label>
       <label class="field"><span>Identifiant</span><input id="nLogin" required maxlength="64" placeholder="prenom.nom" autocapitalize="off" spellcheck="false"></label>
-      <label class="field"><span>Rôle</span><select id="nRole">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+      <label class="field"><span>Rôle</span><select id="nRole">${rolesPossibles.map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
       <button class="primary" id="nGo">Créer le compte</button>
     </form>
     <div class="fiche"><h2>Comptes</h2><table class="utab"><thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>État</th><th>Dernière connexion</th><th></th></tr></thead><tbody>${
       U.comptes.map(c => `<tr><td class="n">${esc(c.nom)}</td><td><code>${esc(c.login)}</code></td><td>${selRole(c.login, c.role)}</td><td>${etat(c)}</td><td>${depuis(c.derniere_connexion)}</td>
-        <td class="a"><button class="mini" data-act="${c.actif ? "off" : "on"}" data-l="${esc(c.login)}">${c.actif ? "Désactiver" : "Réactiver"}</button><button class="mini" data-act="reset" data-l="${esc(c.login)}">Nouveau mot de passe</button><button class="mini danger" data-act="del" data-l="${esc(c.login)}">Supprimer</button></td></tr>`).join("")
+        <td class="a">${!peutGerer(c.role) ? `<span class="protege">Géré par un compte « Tout »</span>` : `<button class="mini" data-act="${c.actif ? "off" : "on"}" data-l="${esc(c.login)}">${c.actif ? "Désactiver" : "Réactiver"}</button><button class="mini" data-act="reset" data-l="${esc(c.login)}">Nouveau mot de passe</button><button class="mini danger" data-act="del" data-l="${esc(c.login)}">Supprimer</button>`}</td></tr>`).join("")
       || `<tr><td colspan="6">Aucun compte pour l'instant. Crée le premier avec le formulaire ci-dessus.</td></tr>`}</tbody></table></div>`;
   const recharger = () => vueUtilisateurs();
   $("#nouvelForm")?.addEventListener("submit", async e => {
@@ -974,19 +1024,21 @@ async function vueDomaines(){
     <form class="nouvel dom4" id="domNouveau" autocomplete="off">
       <label class="field"><span>Nom du domaine</span><input id="nDom" required maxlength="60" placeholder="ex. Sauvegardes"></label>
       <label class="field"><span>Description</span><input id="nDesc" maxlength="160" placeholder="Ce qu'on range dans ce domaine"></label>
-      <div class="field"><span>Couleur</span><div class="teintes" id="nTeintes"></div></div>
+      <label class="field"><span>Visible par</span><select id="nAcces">${CHOIX_ACCES}</select></label>
+      <div class="field couleurs"><span>Couleur</span><div class="teintes" id="nTeintes"></div></div>
       <button class="primary" id="nDomGo">Créer le domaine</button>
     </form>
-    <div class="fiche"><h2>Tous les domaines</h2><table class="utab"><thead><tr><th>Nom</th><th>Description</th><th>Contenu</th><th></th></tr></thead><tbody>${
-      R.domaines.map(c => `<tr><td class="n"><span class="pastille" style="--c:${c.couleur}"></span><a href="#/cat/${esc(c.id)}">${esc(c.nom)}</a></td><td class="d">${esc(c.desc || "")}</td><td>${pluriel(c.memos, "mémo")}</td>
+    <div class="barre-outils"><a class="btn" href="/api/export" download>Exporter tous les mémos (.zip)</a></div>
+    <div class="fiche"><h2>Tous les domaines</h2><table class="utab"><thead><tr><th>Nom</th><th>Description</th><th>Visible par</th><th>Contenu</th><th></th></tr></thead><tbody>${
+      R.domaines.map(c => `<tr><td class="n"><span class="pastille" style="--c:${c.couleur}"></span><a href="#/cat/${esc(c.id)}">${esc(c.nom)}</a></td><td class="d">${esc(c.desc || "")}</td><td>${badgeAcces(c.acces)}</td><td>${pluriel(c.memos, "mémo")}</td>
         <td class="a"><button class="mini" data-dom="edit" data-id="${esc(c.id)}">Modifier</button><button class="mini danger" data-dom="del" data-id="${esc(c.id)}">Supprimer</button></td></tr>`).join("")
-      || `<tr><td colspan="4">Aucun domaine pour l'instant. Crée le premier avec le formulaire ci-dessus.</td></tr>`}</tbody></table></div>`;
+      || `<tr><td colspan="5">Aucun domaine pour l'instant. Crée le premier avec le formulaire ci-dessus.</td></tr>`}</tbody></table></div>`;
   let couleurNouvelle = R.couleurs[R.domaines.length % R.couleurs.length];
   teintes($("#nTeintes"), R.couleurs, couleurNouvelle, c => couleurNouvelle = c);
   const apres = async msg => { toast(msg); await recharger(); router(); };
   $("#domNouveau").onsubmit = async e => {
     e.preventDefault(); $("#nDomGo").disabled = true;
-    try { await api("POST", "/api/domaines", {nom: $("#nDom").value, desc: $("#nDesc").value, couleur: couleurNouvelle}); await apres("Domaine créé"); }
+    try { await api("POST", "/api/domaines", {nom: $("#nDom").value, desc: $("#nDesc").value, couleur: couleurNouvelle, acces: $("#nAcces").value}); await apres("Domaine créé"); }
     catch(err){ toast(err.message); $("#nDomGo").disabled = false; }
   };
   document.querySelectorAll("[data-dom]").forEach(b => b.onclick = async () => {
@@ -1005,7 +1057,7 @@ async function vueDomaines(){
 let domEdite = null, domCouleur = "";
 function ouvrirDomaine(c, couleurs){
   domEdite = c; $("#domErr").textContent = "";
-  $("#dNom").value = c.nom; $("#dDesc").value = c.desc || "";
+  $("#dNom").value = c.nom; $("#dDesc").value = c.desc || ""; $("#dAcces").innerHTML = CHOIX_ACCES; $("#dAcces").value = c.acces || "tous";
   teintes($("#dTeintes"), couleurs, c.couleur, x => domCouleur = x);
   $("#domDlg").classList.add("show"); setTimeout(() => $("#dNom").focus(), 50);
 }
@@ -1013,11 +1065,205 @@ $("#domAnnuler").onclick = () => $("#domDlg").classList.remove("show");
 $("#domForm").onsubmit = async e => {
   e.preventDefault(); $("#domGo").disabled = true;
   try {
-    await api("PUT", "/api/domaines/" + encodeURIComponent(domEdite.id), {nom: $("#dNom").value, desc: $("#dDesc").value, couleur: domCouleur});
+    await api("PUT", "/api/domaines/" + encodeURIComponent(domEdite.id), {nom: $("#dNom").value, desc: $("#dDesc").value, couleur: domCouleur, acces: $("#dAcces").value});
     $("#domDlg").classList.remove("show"); toast("Domaine modifié"); await recharger(); router();
   } catch(err){ $("#domErr").textContent = err.message; }
   finally { $("#domGo").disabled = false; }
 };
+
+/* ---------- accès par domaine ---------- */
+const NOMS_ACCES = {tous: "Tout le monde", redacteurs: "Rédacteurs et administrateurs", admins: "Administrateurs seulement"};
+const CHOIX_ACCES = Object.entries(NOMS_ACCES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+const badgeAcces = a => !a || a === "tous" ? "Tout le monde" : `<span class="acces ${a === "admins" ? "a" : "r"}">${a === "admins" ? "Admins" : "Rédacteurs et admins"}</span>`;
+
+/* ---------- images dans les mémos ---------- */
+async function envoyerImage(fichier){
+  if(!/^image\/(png|jpeg|gif|webp)$/.test(fichier.type)) throw new Error("Format accepté : PNG, JPEG, GIF ou WebP");
+  if(fichier.size > 5 * 1024 * 1024) throw new Error("Image trop lourde (5 Mo maximum)");
+  const r = await fetch("/api/images", {method: "POST", credentials: "same-origin", headers: {"X-Codex": "1", "Content-Type": fichier.type}, body: fichier});
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(j.detail || "Envoi de l'image impossible");
+  return j.url;
+}
+function insererTexte(zone, texte){
+  const a = zone.selectionStart, b = zone.selectionEnd;
+  zone.value = zone.value.slice(0, a) + texte + zone.value.slice(b);
+  zone.selectionStart = zone.selectionEnd = a + texte.length; zone.focus();
+}
+async function ajouterImages(fichiers){
+  const zone = $("#mMd"), etat = $("#mEnvoi"); let n = 0;
+  for(const f of fichiers){
+    if(!f.type.startsWith("image/")) continue;
+    etat.textContent = "Envoi de l'image…";
+    try {
+      const url = await envoyerImage(f);
+      const nom = (f.name && f.name !== "image.png" ? f.name.replace(/\.[a-z0-9]+$/i, "") : "capture").replace(/[\[\]]/g, "");
+      insererTexte(zone, `\n![${nom}](${url})\n`); n++;
+    } catch(e){ toast(e.message); }
+  }
+  etat.textContent = n ? (n > 1 ? `${n} images ajoutées` : "Image ajoutée") : "";
+}
+const vueEditeurBase = vueEditeur;
+vueEditeur = function(id){
+  vueEditeurBase(id);
+  const zone = $("#mMd"); if(!zone) return;
+  $("#zEcrire .tools").insertAdjacentHTML("beforeend", `<button type="button" class="img" id="mImage">+ Image</button><input type="file" id="mImageF" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>`);
+  zone.insertAdjacentHTML("afterend", `<div class="envoi" id="mEnvoi">Astuce : colle une capture d'écran (Ctrl + V) ou glisse une image ici.</div>`);
+  $("#mImage").onclick = () => $("#mImageF").click();
+  $("#mImageF").onchange = e => { ajouterImages([...e.target.files]); e.target.value = ""; };
+  zone.addEventListener("paste", e => {
+    const f = [...(e.clipboardData?.items || [])].filter(i => i.kind === "file" && i.type.startsWith("image/")).map(i => i.getAsFile());
+    if(f.length){ e.preventDefault(); ajouterImages(f); }
+  });
+  zone.addEventListener("dragover", e => { if([...e.dataTransfer.types].includes("Files")){ e.preventDefault(); zone.classList.add("depot"); } });
+  zone.addEventListener("dragleave", () => zone.classList.remove("depot"));
+  zone.addEventListener("drop", e => { zone.classList.remove("depot"); if(e.dataTransfer.files.length){ e.preventDefault(); ajouterImages([...e.dataTransfer.files]); } });
+};
+
+/* ---------- page d'un mémo : télécharger en .md, historique ---------- */
+function telecharger(nom, texte, type = "text/markdown"){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texte], {type: type + ";charset=utf-8"}));
+  a.download = nom; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const nomFichier = t => (t.replace(/[\\/:*?"<>|]+/g, "-").trim() || "memo").slice(0, 80);
+const vueFicheBase = vueFiche;
+vueFiche = function(id){
+  vueFicheBase(id);
+  const f = FICHE[id], zone = document.querySelector(".fiche-actions"); if(!f || !zone) return;
+  zone.insertAdjacentHTML("beforeend", `<button class="btn" id="mdBtn">Télécharger (.md)</button>${f.perso && peut("redacteur") && f.versions ? `<a class="btn" href="#/historique/${encodeURIComponent(f.id)}">Historique (${f.versions})</a>` : ""}`);
+  $("#mdBtn").onclick = () => telecharger(nomFichier(f.titre) + ".md",
+    `# ${f.titre}\n\n${f.resume ? "> " + f.resume + "\n\n" : ""}${(f.md || "").trim()}\n${f.tags?.length ? "\n---\nMots-clés : " + f.tags.join(", ") + "\n" : ""}`);
+};
+async function vueHistorique(id){
+  const f = FICHE[id]; if(!f || !peut("redacteur")) return vueAccueil();
+  const c = CAT[f.cat]; let R;
+  try { R = await api("GET", "/api/memos/" + encodeURIComponent(id) + "/historique"); } catch(e){ return toast(e.message); }
+  const date = t => t ? new Date(t * 1000).toLocaleString("fr-FR", {dateStyle: "long", timeStyle: "short"}) : "";
+  $("#view").innerHTML = `<div class="pagehead"><div class="crumb"><a href="#/">Accueil</a> / <a href="#/cat/${c.id}">${esc(c.nom)}</a> / <a href="#/fiche/${f.id}">${esc(f.titre)}</a></div>
+    <h1>Historique</h1><p>Les 20 dernières versions de ce mémo. Restaurer une version ne perd rien : la version actuelle est gardée dans l'historique.</p></div>
+    <div class="version actuelle"><header><div><b>Version actuelle</b><small>${esc(date(R.actuelle.modifie))}${R.actuelle.modifie_par ? " par " + esc(R.actuelle.modifie_par) : ""}</small></div><a class="btn" href="#/fiche/${f.id}">Voir le mémo</a></header></div>
+    ${R.versions.map(v => `<div class="version"><header><div><b>${esc(v.titre)}</b><small>${esc(date(v.modifie))}${v.modifie_par ? " par " + esc(v.modifie_par) : ""}</small></div>
+      <div><button class="btn" data-voir="${v.n}">Voir</button> <button class="btn" data-rest="${v.n}">Restaurer cette version</button></div></header>
+      <div class="fiche" id="v${v.n}" hidden>${v.html}</div></div>`).join("")}`;
+  document.querySelectorAll("[data-voir]").forEach(b => b.onclick = () => {
+    const z = $("#v" + b.dataset.voir); z.hidden = !z.hidden; b.textContent = z.hidden ? "Voir" : "Masquer";
+    if(!z.hidden && !z.dataset.ok){ decorerCode(z, c.couleur); z.dataset.ok = 1; }
+  });
+  document.querySelectorAll("[data-rest]").forEach(b => b.onclick = async () => {
+    if(!confirm("Restaurer cette version ? La version actuelle restera dans l'historique.")) return;
+    try { await api("POST", "/api/memos/" + encodeURIComponent(id) + "/restaurer", {version: +b.dataset.rest});
+          await recharger(); toast("Version restaurée"); location.hash = "#/fiche/" + id; } catch(e){ toast(e.message); }
+  });
+}
+
+/* ---------- Mémos de l'équipe : importer des fichiers .md ---------- */
+const vueMesMemosBase = vueMesMemos;
+vueMesMemos = function(){
+  vueMesMemosBase();
+  if(!peut("redacteur")) return;
+  document.querySelector(".pagehead").insertAdjacentHTML("afterend", `<div class="barre-outils"><a class="btn" href="#/nouveau">+ Nouveau mémo</a><button class="btn" id="impBtn">Importer des fichiers .md</button></div>`);
+  $("#impBtn").onclick = () => {
+    $("#impForm").reset(); $("#impErr").textContent = "";
+    $("#impCat").innerHTML = D.categories.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join("");
+    $("#impDlg").classList.add("show");
+  };
+};
+$("#impAnnuler").onclick = () => $("#impDlg").classList.remove("show");
+$("#impForm").onsubmit = async e => {
+  e.preventDefault();
+  const fichiers = [...$("#impFichiers").files];
+  if(!fichiers.length || fichiers.length > 50){ $("#impErr").textContent = "Choisis entre 1 et 50 fichiers."; return; }
+  $("#impGo").disabled = true; $("#impErr").textContent = "Import en cours…";
+  try {
+    const contenus = await Promise.all(fichiers.map(async f => ({nom: f.name, contenu: await f.text()})));
+    const r = await api("POST", "/api/import", {cat: $("#impCat").value, fichiers: contenus});
+    $("#impDlg").classList.remove("show"); await recharger(); router();
+    toast(r.crees.length > 1 ? `${r.crees.length} mémos importés` : "Mémo importé");
+  } catch(err){ $("#impErr").textContent = err.message; }
+  finally { $("#impGo").disabled = false; }
+};
+
+/* ---------- Paramètres ---------- */
+const ONGLETS = [["apparence", "Apparence", "tout"], ["utilisateurs", "Utilisateurs", "admin"], ["domaines", "Domaines", "admin"],
+                 ["sauvegarde", "Sauvegarde", "tout"], ["journal", "Journal", "admin"]];
+function ongletsParametres(actif){
+  const zone = document.querySelector("#view .pagehead"); if(!zone || document.querySelector("#view .onglets")) return;
+  zone.querySelector(".crumb").innerHTML = `<a href="#/">Accueil</a> / <a href="#/parametres">Paramètres</a>`;
+  zone.insertAdjacentHTML("afterend", `<nav class="onglets" aria-label="Paramètres">${ONGLETS.filter(o => peut(o[2]))
+    .map(([k, v]) => `<a href="#/parametres/${k}" class="${k === actif ? "on" : ""}">${v}</a>`).join("")}</nav>`);
+}
+const vueUtilisateursBase = vueUtilisateurs, vueDomainesBase = vueDomaines, vueJournalBase = vueJournal;
+vueUtilisateurs = async function(){ await vueUtilisateursBase(); ongletsParametres("utilisateurs"); };
+vueDomaines = async function(){ await vueDomainesBase(); ongletsParametres("domaines"); };
+vueJournal = async function(){ await vueJournalBase(); ongletsParametres("journal"); };
+function vueParametres(onglet){
+  if(!peut("admin")) return vueAccueil();
+  const o = ONGLETS.find(x => x[0] === onglet && peut(x[2])) || ONGLETS.find(x => peut(x[2]));
+  if(o[0] !== onglet){ history.replaceState(null, "", "#/parametres/" + o[0]); }
+  ({apparence: vueApparence, utilisateurs: vueUtilisateurs, domaines: vueDomaines, sauvegarde: vueSauvegarde, journal: vueJournal})[o[0]]();
+}
+async function vueApparence(){
+  let R; try { R = await api("GET", "/api/parametres"); } catch(e){ return toast(e.message); }
+  let couleur = R.apparence.couleur;
+  $("#view").innerHTML = `<div class="pagehead"><div class="crumb"></div><h1>Apparence</h1><p>Le nom et la couleur de l'appli, pour tout le monde : onglet du navigateur, page de connexion, appli installée sur téléphone.</p></div>
+    <form class="reglages" id="appForm" autocomplete="off"><div class="bloc">
+      <label class="field"><span>Nom de l'application</span><input id="aNom" required minlength="2" maxlength="40" value="${esc(R.apparence.nom)}"><small>La première lettre sert de logo.</small></label>
+      <div class="field"><span>Couleur du thème</span><div class="teintes" id="aTeintes"></div></div>
+      <div class="field"><span>Aperçu</span><div class="apercu-nom"><i id="aLogo"></i><span id="aTexte"></span></div></div>
+      <div class="boutons"><button class="primary" id="aGo">Enregistrer</button></div></div></form>`;
+  ongletsParametres("apparence");
+  const maj = () => { const n = $("#aNom").value.trim() || "?"; $("#aLogo").textContent = n[0].toUpperCase(); $("#aLogo").style.background = couleur; $("#aTexte").textContent = n;
+                      document.documentElement.style.setProperty("--accent", couleur); };
+  teintes($("#aTeintes"), ["#7ea6ff", "#ff8800", "#4fd1a5", "#ff7a7a", "#c7b3ff", "#f5c542", "#38bdf8", "#f472b6"], couleur, c => { couleur = c; maj(); });
+  $("#aNom").oninput = maj; maj();
+  $("#appForm").onsubmit = async e => {
+    e.preventDefault(); $("#aGo").disabled = true;
+    try { await api("PUT", "/api/parametres/apparence", {nom: $("#aNom").value, couleur}); toast("Apparence enregistrée"); setTimeout(() => location.reload(), 600); }
+    catch(err){ toast(err.message); $("#aGo").disabled = false; }
+  };
+}
+async function vueSauvegarde(){
+  let R; try { R = await api("GET", "/api/parametres"); } catch(e){ return toast(e.message); }
+  const S = R.sauvegarde, d = S.dernier;
+  const quand = t => new Date(t * 1000).toLocaleString("fr-FR", {dateStyle: "long", timeStyle: "short"});
+  $("#view").innerHTML = `<div class="pagehead"><div class="crumb"></div><h1>Sauvegarde</h1>
+    <p>Copie les domaines et les mémos sur un autre serveur : un partage Windows ou Samba (protocole SMB). Si l'entreprise a déjà un logiciel de sauvegarde, tu peux aussi le laisser sauvegarder le dossier des données du serveur.</p></div>
+    <form class="reglages" id="sauvForm" autocomplete="off">
+      ${d ? `<div class="etat-sauv ${d.ok ? "ok" : "ko"}"><span class="etat ${d.ok ? "ok" : "off"}">${d.ok ? "Réussie" : "Échec"}</span><div><b>Dernière sauvegarde : ${esc(quand(d.t))}</b>
+        <small>${esc(d.message)}${d.ok && d.taille ? ` (${Math.max(1, Math.round(d.taille / 1024))} Ko)` : ""}</small></div></div>` : ""}
+      <div class="bloc"><h2>Destination</h2><p>Le dossier est créé s'il n'existe pas. Utilise un compte dédié, qui n'a le droit d'écrire que dans ce dossier.</p>
+        <label class="field"><span>Chemin réseau</span><input id="sChemin" value="${esc(S.chemin)}" placeholder="\\\\192.168.1.20\\Sauvegardes\\documentation" spellcheck="false" autocapitalize="off"><small>Adresse IP ou nom du serveur, nom du partage, puis le dossier. Exemple : <code>\\\\srv-fichiers\\Sauvegardes\\doc</code></small></label>
+        <div class="deux"><label class="field"><span>Identifiant</span><input id="sUser" value="${esc(S.utilisateur)}" placeholder="svc-sauvegarde" autocapitalize="off" spellcheck="false" autocomplete="off"></label>
+          <label class="field"><span>Domaine (facultatif)</span><input id="sDom" value="${esc(S.domaine)}" placeholder="ENTREPRISE" autocapitalize="off" spellcheck="false"></label></div>
+        <label class="field"><span>Mot de passe</span><input type="password" id="sMdp" autocomplete="new-password" placeholder="${S.mdp_enregistre ? "Enregistré : laisse vide pour le garder" : ""}"><small>Chiffré sur le serveur, jamais réaffiché.</small></label>
+        <div class="boutons"><button type="button" class="btn" id="sTest">Tester la connexion</button></div></div>
+      <div class="bloc"><h2>Contenu et fréquence</h2><p>Une sauvegarde par jour, à l'heure choisie. Les plus anciennes sont supprimées du partage.</p>
+        <label class="coche"><input type="checkbox" id="sLisible" ${S.lisible ? "checked" : ""}><span>Domaines et mémos lisibles<small>Un .zip : un dossier par domaine, un fichier Markdown par mémo, et les images. Lisible sans l'appli, par toute personne qui a accès au partage.</small></span></label>
+        <label class="coche"><input type="checkbox" id="sComplete" ${S.complete ? "checked" : ""}><span>Sauvegarde complète chiffrée<small>Les données de l'appli telles quelles (mémos, images, comptes, journal), pour la restaurer à l'identique. Illisible sans la clé de chiffrement du serveur.</small></span></label>
+        <div class="deux"><label class="field"><span>Heure</span><input type="time" id="sHeure" value="${esc(S.heure)}" required></label>
+          <label class="field"><span>Jours à garder</span><input type="number" id="sJours" min="1" max="365" value="${S.jours}" required></label></div>
+        <label class="coche"><input type="checkbox" id="sActif" ${S.actif ? "checked" : ""}><span><b>Activer la sauvegarde automatique</b></span></label>
+        <div class="boutons"><button class="primary" id="sGo">Enregistrer</button><button type="button" class="btn" id="sMaintenant" ${S.chemin && S.mdp_enregistre ? "" : "disabled"}>Sauvegarder maintenant</button></div></div>
+    </form>`;
+  ongletsParametres("sauvegarde");
+  const valeurs = () => ({chemin: $("#sChemin").value, utilisateur: $("#sUser").value, domaine: $("#sDom").value, mdp: $("#sMdp").value,
+    heure: $("#sHeure").value, jours: +$("#sJours").value, lisible: $("#sLisible").checked, complete: $("#sComplete").checked, actif: $("#sActif").checked});
+  $("#sTest").onclick = async () => {
+    $("#sTest").disabled = true; $("#sTest").textContent = "Test en cours…";
+    try { const r = await api("POST", "/api/parametres/sauvegarde/tester", valeurs()); toast((r.ok ? "✔ " : "✘ ") + r.message); }
+    catch(err){ toast(err.message); } finally { $("#sTest").disabled = false; $("#sTest").textContent = "Tester la connexion"; }
+  };
+  $("#sauvForm").onsubmit = async e => {
+    e.preventDefault(); $("#sGo").disabled = true;
+    try { await api("PUT", "/api/parametres/sauvegarde", valeurs()); toast("Réglages de sauvegarde enregistrés"); vueSauvegarde(); }
+    catch(err){ toast(err.message); $("#sGo").disabled = false; }
+  };
+  $("#sMaintenant").onclick = async () => {
+    $("#sMaintenant").disabled = true; $("#sMaintenant").textContent = "Sauvegarde en cours…";
+    try { const r = await api("POST", "/api/parametres/sauvegarde/lancer"); toast((r.ok ? "✔ Sauvegarde faite : " : "✘ ") + r.message); vueSauvegarde(); }
+    catch(err){ toast(err.message); $("#sMaintenant").disabled = false; $("#sMaintenant").textContent = "Sauvegarder maintenant"; }
+  };
+}
 
 /* ---------- connexion ---------- */
 function verrouiller(){
@@ -1046,9 +1292,7 @@ sidebar = function(route){ sidebarBase(route);
   $("#side").insertAdjacentHTML("beforeend", `<div class="navgroup moi"><div class="navtitle">Connecté</div>
     <div class="who"><b>${esc(MOI?.nom || "")}</b><span>${esc(ROLES[MOI?.role] || "")}${MOI?.source === "principal" ? " (compte principal)" : ""}</span></div>
     ${MOI?.source === "compte" ? `<button class="nav" type="button" onclick="document.body.classList.remove('menu');ouvrirMdp(false)"><svg><use href="#i-key"/></svg>Changer mon mot de passe</button>` : ""}
-    ${peut("admin") ? `<a class="nav${route === "domaines" ? " on" : ""}" href="#/domaines"><svg><use href="#i-dossier"/></svg>Domaines</a>` : ""}
-    ${peut("admin") ? `<a class="nav${route === "utilisateurs" ? " on" : ""}" href="#/utilisateurs"><svg><use href="#i-key"/></svg>Utilisateurs</a>` : ""}
-    ${peut("admin") ? `<a class="nav${route === "journal" ? " on" : ""}" href="#/journal"><svg><use href="#i-note"/></svg>Journal d'activité</a>` : ""}
+    ${peut("admin") ? `<a class="nav${/^(parametres|domaines|utilisateurs|journal)/.test(route) ? " on" : ""}" href="#/parametres"><svg><use href="#i-reglages"/></svg>Paramètres</a>` : ""}
     <button class="nav" type="button" onclick="$('#lockBtn').click()"><svg><use href="#i-lock"/></svg>Se déconnecter</button></div>`);
   const plus = document.querySelector('#tabbar a[data-r="nouveau"]'); if(plus) plus.hidden = !peut("redacteur");
 };
@@ -1072,6 +1316,8 @@ function router(){
   else if(r === "journal") vueJournal();
   else if(r === "utilisateurs") vueUtilisateurs();
   else if(r === "domaines") vueDomaines();
+  else if(r === "historique") vueHistorique(a);
+  else if(r === "parametres") vueParametres(a);
   else if(r === "cat") vueCategorie(a);
   else if(r === "glossaire") vueGlossaire();
   else if(r === "index") vueIndex(a === "0-9" ? "#" : a);

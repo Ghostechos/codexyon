@@ -12,6 +12,7 @@ services:
     volumes:
       - ./config:/config        # config.json + clé de données (à sauvegarder à part)
       - ./data:/data            # mémos chiffrés + journal d'audit
+      - /etc/localtime:/etc/localtime:ro   # même heure que le serveur (sauvegarde planifiée)
     read_only: true
     tmpfs:
       - /tmp

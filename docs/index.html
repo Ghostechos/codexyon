@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codexyon : la documentation technique de votre équipe, sur votre serveur</title>
+<meta name="description" content="Procédures, commandes et bonnes pratiques de votre équipe informatique, au même endroit. Comptes et rôles, mémos chiffrés, historique, sauvegarde vers un partage Windows ou Samba. Libre, installé en une commande.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Codexyon : la documentation technique de votre équipe">
+<meta property="og:description" content="Libre, auto-hébergé, installé en une commande. Mémos chiffrés, rôles, historique, sauvegarde réseau.">
+<meta property="og:url" content="https://ghostechos.github.io/codexyon/">
+<meta property="og:image" content="https://ghostechos.github.io/codexyon/media/affiche.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0f15">
+<link rel="icon" href="assets/icone.png">
+<style>
+@font-face{font-family:"Plex";src:url(assets/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex";src:url(assets/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Plex";src:url(assets/fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{
+  --fond:#0b0f15; --panneau:#121923; --panneau2:#17202c; --trait:#223041; --trait2:#2e3d52;
+  --texte:#e6ebf2; --doux:#a3afbf; --pale:#76839a; --accent:#7ea6ff; --vert:#6ed68c;
+  --large:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.6 "Plex",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+img{max-width:100%;height:auto;display:block}
+code,pre{font-family:"Plex Mono",ui-monospace,monospace}
+.conteneur{max-width:var(--large);margin:0 auto;padding:0 28px}
+
+/* en-tête */
+header.haut{position:sticky;top:0;z-index:5;background:rgba(11,15,21,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--trait)}
+header.haut .conteneur{display:flex;align-items:center;gap:28px;height:64px}
+.marque{display:flex;align-items:center;gap:11px;color:var(--texte);text-decoration:none;font-weight:700;font-size:19px}
+.marque i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:#0d1117;font-style:normal;font-size:17px}
+header nav{display:flex;gap:22px;margin-left:auto}
+header.haut .bouton{margin-left:auto}header nav+.bouton{margin-left:0}
+header nav a{color:var(--doux);text-decoration:none;font-size:15.5px}
+header nav a:hover{color:var(--texte)}
+.bouton{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;font:600 15.5px "Plex",sans-serif;text-decoration:none;border:1px solid var(--trait2);color:var(--texte);background:var(--panneau2);cursor:pointer}
+.bouton:hover{border-color:var(--accent)}
+.bouton.plein{background:var(--accent);border-color:var(--accent);color:#0b0f15}
+.bouton.plein:hover{filter:brightness(1.08)}
+.bouton svg{width:18px;height:18px}
+
+/* ouverture */
+.ouverture{padding:72px 0 8px}
+.ouverture h1{font-size:clamp(36px,5vw,62px);line-height:1.05;letter-spacing:-.025em;margin:0 0 22px;max-width:20ch;font-weight:700}
+.ouverture .chapo{font-size:clamp(18px,2vw,21px);color:var(--doux);max-width:60ch;margin:0 0 36px}
+.commande{display:flex;align-items:stretch;max-width:860px;border:1px solid var(--trait2);border-radius:12px;background:#080b10;overflow:hidden}
+.commande pre{margin:0;padding:17px 20px;overflow-x:auto;font-size:15.5px;color:var(--texte);flex:1;white-space:pre}
+.commande pre b{color:var(--vert);font-weight:400}
+.commande button{flex:none;border:0;border-left:1px solid var(--trait2);background:var(--panneau2);color:var(--texte);font:600 14.5px "Plex",sans-serif;padding:0 20px;cursor:pointer;min-width:104px}
+.commande button:hover{color:var(--accent)}
+.liens{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 0}
+.faits{display:flex;flex-wrap:wrap;gap:10px 28px;margin:34px 0 0;padding:0;list-style:none;color:var(--pale);font-size:15px}
+.faits li{display:flex;align-items:center;gap:8px}
+.faits li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* fenêtres (vidéo, captures) */
+.fenetre{border:1px solid var(--trait2);border-radius:14px;overflow:hidden;background:var(--panneau);box-shadow:0 30px 80px -30px rgba(0,0,0,.75)}
+.fenetre .barre{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;background:#161e2a;border-bottom:1px solid var(--trait)}
+.fenetre .barre span{width:11px;height:11px;border-radius:50%;background:#3a4658}
+.fenetre .barre span:nth-child(1){background:#ff5f57}.fenetre .barre span:nth-child(2){background:#febc2e}.fenetre .barre span:nth-child(3){background:#28c840}
+video{display:block;width:100%;height:auto;background:#000;aspect-ratio:16/9}
+.video{margin:48px 0 0}
+.video figcaption{color:var(--pale);font-size:14.5px;margin-top:12px}
+
+/* sections */
+section.bloc{padding:96px 0 0}
+section.bloc>.conteneur>h2,.titre-section{font-size:clamp(28px,3.4vw,40px);line-height:1.15;letter-spacing:-.015em;margin:0 0 14px;max-width:22ch}
+.intro-section{color:var(--doux);max-width:62ch;margin:0 0 48px;font-size:18px}
+
+/* visite des fonctionnalités */
+.visite{display:grid;gap:88px}
+.etape{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+.etape:nth-child(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.etape:nth-child(even) .texte{order:2}
+.etape h3{font-size:25px;line-height:1.2;margin:0 0 12px;letter-spacing:-.01em}
+.etape p{color:var(--doux);margin:0 0 14px}
+.etape ul{margin:0;padding:0 0 0 20px;color:var(--doux)}
+.etape li{margin:4px 0}
+.etape li b,.etape p b{color:var(--texte);font-weight:600}
+.etape a.capture{display:block;text-decoration:none}
+.etape a.capture:hover .fenetre{border-color:var(--accent)}
+kbd{font:13.5px "Plex Mono",monospace;padding:1px 6px;border:1px solid var(--trait2);border-bottom-width:2px;border-radius:5px;background:var(--panneau2);color:var(--texte)}
+
+/* rôles */
+.roles{width:100%;border-collapse:collapse;margin:12px 0 0;font-size:15.5px}
+.roles th,.roles td{padding:11px 14px;border-bottom:1px solid var(--trait);text-align:center}
+.roles th:first-child,.roles td:first-child{text-align:left}
+.roles thead th{color:var(--doux);font-weight:600;font-size:14.5px}
+.roles td:first-child{color:var(--doux)}
+.roles .oui{color:var(--vert);font-weight:700}
+.roles .non{color:#3a4658}
+.roles thead th.tout{color:var(--accent)}
+.tableau{overflow-x:auto;border:1px solid var(--trait);border-radius:12px;background:var(--panneau);margin-top:28px}
+
+/* installation */
+.installation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--trait2);counter-reset:pas}
+.installation li{list-style:none;padding:28px 28px 8px 0;counter-increment:pas;position:relative}
+.installation li+li{padding-left:28px;border-left:1px solid var(--trait)}
+.installation li::before{content:counter(pas);display:block;font:700 15px "Plex Mono",monospace;color:var(--accent);margin-bottom:10px}
+.installation h3{margin:0 0 8px;font-size:20px}
+.installation p{margin:0 0 10px;color:var(--doux);font-size:16px}
+.terminal{margin:44px 0 0;border:1px solid var(--trait2);border-radius:12px;background:#080b10;overflow:auto}
+.terminal pre{margin:0;padding:22px 24px;font-size:14.5px;line-height:1.55;color:var(--texte)}
+.terminal .c{color:#6ec8e6}.terminal .v{color:var(--vert)}.terminal .g{color:var(--pale)}.terminal .j{color:#f0c86e}
+.options{display:grid;grid-template-columns:auto 1fr;gap:10px 24px;margin:32px 0 0;align-items:baseline}
+.options code{font-size:15px;color:var(--texte);background:var(--panneau2);border:1px solid var(--trait);padding:3px 9px;border-radius:7px;white-space:nowrap}
+.options span{color:var(--doux);font-size:16px}
+
+/* sécurité */
+.garanties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin:0}
+.garanties div{padding:22px 0;border-top:1px solid var(--trait)}
+.garanties dt{font-weight:600;font-size:18px;margin:0 0 6px}
+.garanties dd{margin:0;color:var(--doux);font-size:16px}
+
+/* fin */
+.appel{margin:110px 0 0;padding:56px 0 64px;border-top:1px solid var(--trait)}
+.appel h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 12px;letter-spacing:-.015em}
+.appel p{color:var(--doux);margin:0 0 28px;max-width:58ch}
+footer{border-top:1px solid var(--trait);padding:28px 0 40px;color:var(--pale);font-size:14.5px}
+footer .conteneur{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:20px}
+footer a{color:var(--doux);text-decoration:none}
+footer a:hover{color:var(--texte)}
+
+.copie-ok{color:var(--vert)!important}
+
+@media (max-width:900px){
+  header nav{display:none}
+  .etape,.etape:nth-child(even){grid-template-columns:1fr;gap:24px}
+  .etape:nth-child(even) .texte{order:0}
+  .installation{grid-template-columns:1fr}
+  .installation li+li{padding-left:0;border-left:0;border-top:1px solid var(--trait)}
+  .garanties{grid-template-columns:1fr}
+  .ouverture{padding-top:56px}
+}
+@media (max-width:560px){
+  .conteneur{padding:0 18px}
+  .commande{flex-direction:column}
+  .commande pre{font-size:13px;padding:15px 16px}
+  .commande button{border-left:0;border-top:1px solid var(--trait2);height:44px}
+  .options{grid-template-columns:1fr;gap:4px}
+  .options span{margin-bottom:10px}
+  .roles th,.roles td{padding:9px 8px;font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="haut">
+  <div class="conteneur">
+    <a class="marque" href="#"><i>C</i>Codexyon</a>
+    <nav aria-label="Sur cette page"><a href="#video">Présentation</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#installer">Installer</a><a href="#securite">Sécurité</a></nav>
+    <a class="bouton" href="https://github.com/Ghostechos/codexyon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+  </div>
+</header>
+
+<main>
+<div class="conteneur">
+  <section class="ouverture">
+    <h1>La documentation technique de votre équipe, sur votre serveur.</h1>
+    <p class="chapo">Codexyon rassemble les procédures, les commandes et les bonnes pratiques de votre équipe informatique. Vous l'installez en une commande sur un serveur Linux ou dans Docker, et vos données restent chez vous, chiffrées.</p>
+    <div class="commande">
+      <pre id="cmd"><b>$</b> git clone https://github.com/Ghostechos/codexyon.git
+<b>$</b> cd codexyon &amp;&amp; sudo bash install.sh</pre>
+      <button type="button" id="copier" data-texte="git clone https://github.com/Ghostechos/codexyon.git &amp;&amp; cd codexyon &amp;&amp; sudo bash install.sh">Copier</button>
+    </div>
+    <div class="liens">
+      <a class="bouton plein" href="#video">Voir la présentation (1 min)</a>
+      <a class="bouton" href="https://github.com/Ghostechos/codexyon#installation">Guide d'installation</a>
+    </div>
+    <ul class="faits">
+      <li>Libre et gratuit, licence MIT</li>
+      <li>Service Linux ou Docker, au choix</li>
+      <li>Aucun service externe, aucune donnée envoyée ailleurs</li>
+    </ul>
+  </section>
+
+  <figure class="video" id="video">
+    <div class="fenetre">
+      <div class="barre" aria-hidden="true"><span></span><span></span><span></span></div>
+      <video controls preload="metadata" playsinline poster="media/affiche.jpg">
+        <source src="media/presentation.mp4" type="video/mp4">
+        Votre navigateur ne lit pas la vidéo : <a href="media/presentation.mp4">téléchargez-la</a>.
+      </video>
+    </div>
+    <figcaption>Codexyon en 1 minute : installation, mémos, historique, domaines, comptes, sauvegarde, apparence.</figcaption>
+  </figure>
+</div>
+
+<section class="bloc" id="fonctionnalites">
+  <div class="conteneur">
+    <h2>Ce que votre équipe y trouve</h2>
+    <p class="intro-section">Codexyon démarre presque vide, avec quelques fiches d'exemple. Votre équipe écrit le reste, et l'appli s'occupe de le ranger, de le retrouver et de le protéger.</p>
+
+    <div class="visite">
+      <article class="etape">
+        <div class="texte">
+          <h3>Des procédures qu'on peut vraiment refaire</h3>
+          <p>Chaque mémo s'écrit en Markdown, avec un modèle « Commandes / Bonnes pratiques » et un aperçu avant d'enregistrer.</p>
+          <ul>
+            <li>Les commandes ont un bouton <b>Copier</b>.</li>
+            <li>Une capture d'écran se colle avec <kbd>Ctrl</kbd> + <kbd>V</kbd>.</li>
+            <li><kbd>Ctrl</kbd> + <kbd>K</kbd> cherche dans les titres, les commandes et le texte.</li>
+            <li>Un mémo se télécharge en <b>.md</b>, et des fichiers Markdown existants s'importent.</li>
+          </ul>
+        </div>
+        <a class="capture" href="media/ecran-memo-image.jpg"><div class="fenetre"><div class="barre" aria-hidden="true"><span></span><span></span><span></span></div><img src="media/ecran-memo-image.jpg" alt="Un mémo avec un schéma collé et un bloc de commandes" loading="lazy" width="1440" height="900"></div></a>
+      </article>
+
+      <article class="etape">
+        <div class="texte">
+          <h3>Rien ne se perd</h3>
+          <p>Chaque modification garde la version précédente : les <b>20 dernières versions</b> de chaque mémo, avec leur date et leur auteur.</p>
+          <p>Un clic sur <b>Restaurer cette version</b> remet une ancienne version en place, sans perdre l'actuelle. Le <b>journal d'activité</b> trace les connexions, les comptes, les domaines et les mémos.</p>
+        </div>
+        <a class="capture" href="media/ecran-historique.jpg"><div class="fenetre"><div class="barre" aria-hidden="true"><span></span><span></span><span></span></div><img src="media/ecran-historique.jpg" alt="L'historique d'un mémo, avec ses versions précédentes" loading="lazy" width="1440" height="900"></div></a>
+      </article>
+
+      <article class="etape">
+        <div class="texte">
+          <h3>Chacun voit ce qu'il doit voir</h3>
+          <p>Les mémos sont rangés dans des <b>domaines</b> : Linux, Réseau, Sauvegardes… Pour chacun, l'administrateur choisit qui le voit.</p>
+          <ul>
+            <li><b>Tout le monde</b> ;</li>
+            <li><b>Rédacteurs et administrateurs</b> ;</li>
+            <li><b>Administrateurs seulement</b>, pour les comptes à privilèges ou les incidents.</li>
+          </ul>
+          <p>Le serveur vérifie l'accès à chaque requête : un domaine caché n'est jamais envoyé au navigateur.</p>
+        </div>
+        <a class="capture" href="media/ecran-domaines.jpg"><div class="fenetre"><div class="barre" aria-hidden="true"><span></span><span></span><span></span></div><img src="media/ecran-domaines.jpg" alt="La liste des domaines avec leur niveau d'accès" loading="lazy" width="1440" height="900"></div></a>
+      </article>
+
+      <article class="etape">
+        <div class="texte">
+          <h3>Des comptes simples à gérer</h3>
+          <p>L'administrateur crée les comptes dans les <b>Paramètres</b>. Chacun reçoit un mot de passe temporaire, à changer à sa première connexion.</p>
+          <p>Désactiver un compte ou changer son rôle s'applique tout de suite, sessions ouvertes comprises.</p>
+        </div>
+        <a class="capture" href="media/ecran-utilisateurs.jpg"><div class="fenetre"><div class="barre" aria-hidden="true"><span></span><span></span><span></span></div><img src="media/ecran-utilisateurs.jpg" alt="La liste des comptes et de leurs rôles" loading="lazy" width="1440" height="900"></div></a>
+      </article>
+
+      <article class="etape">
+        <div class="texte">
+          <h3>Une copie chaque nuit sur votre serveur de fichiers</h3>
+          <p>Indiquez un partage Windows ou Samba (<code>\\serveur\partage\dossier</code>), un compte et son mot de passe, puis testez la connexion.</p>
+          <ul>
+            <li>Un <b>export lisible</b> : un fichier Markdown par mémo, même si l'appli est arrêtée ;</li>
+            <li>une <b>sauvegarde complète chiffrée</b>, pour tout restaurer à l'identique.</li>
+          </ul>
+          <p>Les anciennes copies sont supprimées après le nombre de jours choisi. Vous avez déjà un logiciel de sauvegarde ? Il suffit de lui faire sauvegarder le dossier des données.</p>
+        </div>
+        <a class="capture" href="media/ecran-parametres-sauvegarde.jpg"><div class="fenetre"><div class="barre" aria-hidden="true"><span></span><span></span><span></span></div><img src="media/ecran-parametres-sauvegarde.jpg" alt="Les réglages de la sauvegarde vers un partage réseau" loading="lazy" width="1440" height="900"></div></a>
+      </article>
+
+      <article class="etape">
+        <div class="texte">
+          <h3>À votre nom, à vos couleurs</h3>
+          <p>« DocIT », « Wiki Infra », le nom de votre service… Le nom et la couleur du thème se changent dans les Paramètres, avec un aperçu en direct.</p>
+          <p>Ils s'appliquent partout : onglet du navigateur, page de connexion, appli installée sur téléphone.</p>
+        </div>
+        <a class="capture" href="media/ecran-parametres-apparence.jpg"><div class="fenetre"><div class="barre" aria-hidden="true"><span></span><span></span><span></span></div><img src="media/ecran-parametres-apparence.jpg" alt="Le choix du nom et de la couleur de l'appli" loading="lazy" width="1440" height="900"></div></a>
+      </article>
+    </div>
+
+    <div class="tableau" role="region" aria-label="Droits de chaque rôle" tabindex="0">
+      <table class="roles">
+        <thead><tr><th scope="col">Quatre rôles</th><th scope="col">Lecteur</th><th scope="col">Rédacteur</th><th scope="col">Administrateur</th><th scope="col" class="tout">Tout</th></tr></thead>
+        <tbody>
+          <tr><td>Lire les mémos</td><td class="oui">✓</td><td class="oui">✓</td><td class="oui">✓</td><td class="oui">✓</td></tr>
+          <tr><td>Écrire, importer, ajouter des images, historique</td><td class="non">–</td><td class="oui">✓</td><td class="oui">✓</td><td class="oui">✓</td></tr>
+          <tr><td>Supprimer tous les mémos, gérer les domaines, voir le journal</td><td class="non">–</td><td class="non">–</td><td class="oui">✓</td><td class="oui">✓</td></tr>
+          <tr><td>Gérer les comptes Lecteur et Rédacteur</td><td class="non">–</td><td class="non">–</td><td class="oui">✓</td><td class="oui">✓</td></tr>
+          <tr><td>Gérer les administrateurs, l'apparence et la sauvegarde</td><td class="non">–</td><td class="non">–</td><td class="non">–</td><td class="oui">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="bloc" id="installer">
+  <div class="conteneur">
+    <h2>Installer en trois étapes</h2>
+    <p class="intro-section">Il faut un serveur Debian 12 ou Ubuntu 22.04 (ou plus récent) avec un accès à Internet pendant l'installation. Le script s'occupe du reste, Python 3.11 et Docker compris.</p>
+    <ol class="installation">
+      <li><h3>Récupérer le code</h3><p>Sur le serveur, clonez le dépôt avec <code>git clone</code>, ou téléchargez-le en .zip depuis GitHub.</p></li>
+      <li><h3>Lancer le script</h3><p><code>sudo bash install.sh</code> demande le mode, le nom, le port (il en propose un libre), la couleur et le compte administrateur.</p></li>
+      <li><h3>Se connecter</h3><p>Ouvrez l'adresse affichée, connectez-vous, puis créez les comptes de l'équipe dans <b>Paramètres</b>, onglet <b>Utilisateurs</b>.</p></li>
+    </ol>
+    <div class="terminal" role="img" aria-label="Le menu du script d'installation">
+<pre>  Comment veux-tu installer Codexyon ?
+
+    <span class="c">1</span>  Service Linux <span class="g">(sans Docker)</span>
+       <span class="g">Python + systemd. Le plus léger, idéal sur une VM ou un serveur dédié.</span>
+
+    <span class="c">2</span>  Docker
+       <span class="g">Un conteneur isolé. Pratique si le serveur fait déjà tourner Docker.</span>
+
+      Ton choix (1 ou 2) [1] : <span class="j">2</span>
+
+<span class="c">[1/6]</span> <span class="v">Configuration</span>
+<span class="c">[2/6]</span> <span class="v">Docker</span>          <span class="v">✔</span> installé si besoin
+<span class="c">[3/6]</span> <span class="v">Fichiers</span>        <span class="v">✔</span> /opt/codexyon-docker
+<span class="c">[4/6]</span> <span class="v">Image</span>           <span class="v">✔</span> image « codexyon » construite
+<span class="c">[5/6]</span> <span class="v">Démarrage</span>       <span class="v">✔</span> l'application répond sur le port 8086
+<span class="c">[6/6]</span> <span class="v">Sauvegarde</span>      <span class="g">facultative, ou dans Paramètres</span></pre>
+    </div>
+    <div class="options">
+      <code>--mode systeme</code><span>Service Linux, sans Docker</span>
+      <code>--mode docker</code><span>Conteneur Docker, installé si besoin</span>
+      <code>--port 8087</code><span>Port choisi d'avance (un port déjà pris est refusé)</span>
+      <code>git pull &amp;&amp; sudo bash install.sh</code><span>Mise à jour : configuration, comptes et mémos conservés</span>
+    </div>
+  </div>
+</section>
+
+<section class="bloc" id="securite">
+  <div class="conteneur">
+    <h2>La sécurité, prévue dès le départ</h2>
+    <p class="intro-section">Codexyon est fait pour un réseau d'entreprise, derrière HTTPS. Le détail et la façon de signaler une faille sont dans <a href="https://github.com/Ghostechos/codexyon/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+    <dl class="garanties">
+      <div><dt>Données chiffrées</dt><dd>Mémos et images en AES-256-GCM, avec une clé rangée à part. Une sauvegarde volée reste illisible.</dd></div>
+      <div><dt>Mots de passe protégés</dt><dd>Hachés avec scrypt, jamais stockés en clair. Le mot de passe temporaire doit être changé avant tout accès.</dd></div>
+      <div><dt>Droits vérifiés par le serveur</dt><dd>Les rôles et les domaines restreints sont contrôlés à chaque requête. Seul un compte « Tout » gère les administrateurs.</dd></div>
+      <div><dt>Attaques courantes bloquées</dt><dd>Limite d'essais de connexion, sessions à durée limitée, protection CSRF, politique de contenu stricte, HTML brut interdit dans les mémos.</dd></div>
+      <div><dt>Tout est tracé</dt><dd>Le journal d'activité est consultable par les administrateurs, et il est aussi écrit dans les journaux du service, pour votre SIEM.</dd></div>
+      <div><dt>Service cloisonné</dt><dd>Compte système dédié et service systemd durci, ou conteneur sans privilèges, en lecture seule.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<div class="conteneur">
+  <section class="appel">
+    <h2>Essayez-le sur un serveur de test</h2>
+    <p>Une machine virtuelle suffit. L'installation prend quelques minutes, et la mise à jour se fait avec la même commande.</p>
+    <div class="liens">
+      <a class="bouton plein" href="https://github.com/Ghostechos/codexyon">Voir le dépôt sur GitHub</a>
+      <a class="bouton" href="https://github.com/Ghostechos/codexyon/blob/main/docs/installation.md">Lire la documentation</a>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="conteneur">
+    <span>Codexyon est libre, sous licence MIT.</span>
+    <nav aria-label="Documentation">
+      <a href="https://github.com/Ghostechos/codexyon">Dépôt</a>
+      <a href="https://github.com/Ghostechos/codexyon/blob/main/docs/installation.md">Installation</a>
+      <a href="https://github.com/Ghostechos/codexyon/blob/main/docs/parametres.md">Paramètres</a>
+      <a href="https://github.com/Ghostechos/codexyon/blob/main/SECURITY.md">Sécurité</a>
+      <a href="https://github.com/Ghostechos/codexyon/blob/main/CHANGELOG.md">Nouveautés</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+document.getElementById("copier").addEventListener("click", async e => {
+  const b = e.currentTarget, t = b.dataset.texte;
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (err) {
+    const z = document.createElement("textarea"); z.value = t; z.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(z); z.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {} z.remove();
+  }
+  b.textContent = ok ? "Copié" : "Sélectionnez"; b.classList.toggle("copie-ok", ok);
+  setTimeout(() => { b.textContent = "Copier"; b.classList.remove("copie-ok"); }, 1800);
+});
+</script>
+</body>
+</html>

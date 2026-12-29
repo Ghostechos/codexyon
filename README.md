@@ -1,10 +1,12 @@
 # Codexyon
 
-Documentation technique d'équipe pour les administrateurs système, réseau et cybersécurité : des fiches avec **commandes prêtes à copier** et **bonnes pratiques**, et les **mémos de votre équipe**, au même endroit. Chaque utilisateur se connecte avec un compte créé par un administrateur dans le **panneau Utilisateurs**. Rien d'autre à installer ni à relier.
+Documentation technique d'équipe pour les administrateurs système, réseau et cybersécurité : des fiches avec **commandes prêtes à copier** et **bonnes pratiques**, et les **mémos de votre équipe**, au même endroit. Chaque utilisateur se connecte avec un compte créé par un administrateur dans **Paramètres**, onglet **Utilisateurs**. Rien d'autre à installer ni à relier.
 
-Le nom affiché, la couleur et les droits se choisissent à l'installation. Vous pouvez l'appeler « DocIT », « Wiki Infra » ou ce que vous voulez.
+Le nom affiché et la couleur se choisissent à l'installation, puis se changent à tout moment dans les Paramètres. Vous pouvez l'appeler « DocIT », « Wiki Infra » ou ce que vous voulez.
 
-![Accueil](docs/captures/accueil.png)
+**Présentation en vidéo et site du projet : [ghostechos.github.io/codexyon](https://ghostechos.github.io/codexyon/)**
+
+[![Regarder la présentation de Codexyon (1 min)](docs/media/affiche.jpg)](https://ghostechos.github.io/codexyon/#video)
 
 ## Ce que ça fait
 
@@ -96,7 +98,7 @@ codexyon/
 │   └── contenu/base.json    les fiches de démonstration, prêtes à servir
 ├── fiches/                  les fiches de démonstration en Markdown (un fichier par domaine) + le glossaire
 ├── outils/                  regénèrent app/static et app/contenu à partir de fiches/
-├── docs/                    installation, utilisateurs, exploitation, captures d'écran
+├── docs/                    documentation, captures d'écran, et le site de présentation (index.html, media/)
 ├── tests/                   tests automatiques (pytest)
 ├── Dockerfile               image Docker
 ├── docker-compose.yml       conteneur et ses protections

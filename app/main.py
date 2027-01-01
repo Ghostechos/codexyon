@@ -62,6 +62,7 @@ ADMIN = DATA / "admin.json"
 COMPTES = DATA / "utilisateurs.json"
 AUDIT = DATA / "audit.log"
 IMAGES = DATA / "images"
+FICHIERS = DATA / "fichiers"
 REGLAGES = DATA / "reglages.json"
 ROLES = ("lecteur", "redacteur", "admin", "tout")   # « tout » : tous les droits, et lui seul gère les comptes admin et tout
 ROLES_PROTEGES = ("admin", "tout")
@@ -216,6 +217,20 @@ def fermer_sessions(login, sauf=None):
             if s["u"]["login"].lower() == login.lower() and s["u"]["source"] == "compte" and j != sauf:
                 del ETAT.sessions[j]
 
+# ----------------------------------------------------------------- styles sur une partie du texte
+STYLES_TEXTE = {"systeme", "serif", "mono", "lisible", "petite", "grande", "tresgrande",
+                "rouge", "orange", "vert", "bleu", "violet", "surligne", "souligne"}
+MOTIF_STYLE = re.compile(r"\{\{([a-z]+(?: [a-z]+){0,5})\|(.{1,2000}?)\}\}", re.S)
+
+def styler(sortie):
+    """{{serif grande|texte}} devient un <span> à classes connues ; rien n'est touché dans les blocs de code."""
+    def un(m):
+        mots = m.group(1).split()
+        if not all(x in STYLES_TEXTE for x in mots): return m.group(0)
+        return '<span class="' + " ".join("t-" + x for x in mots) + '">' + m.group(2) + "</span>"
+    morceaux = re.split(r"(<pre[\s\S]*?</pre>|<code[\s\S]*?</code>)", sortie)
+    return "".join(x if i % 2 else MOTIF_STYLE.sub(un, x) for i, x in enumerate(morceaux))
+
 # ----------------------------------------------------------------- rendu markdown (HTML brut désactivé)
 def rendre(md_txt: str):
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists"], output_format="html")
@@ -223,6 +238,7 @@ def rendre(md_txt: str):
     md.inlinePatterns.deregister("html")
     sortie = md.convert(md_txt.replace("\\|", "|"))
     sortie = re.sub(r'href="\s*(javascript|data|vbscript):[^"]*"', 'href="#"', sortie, flags=re.I)
+    sortie = styler(sortie)
     # images : seulement celles envoyées dans l'appli (/api/images/…), chargées à la demande
     sortie = re.sub(r'<img ([^>]*?)src="(?!/api/images/[A-Za-z0-9_-]{16,40}")[^"]*"', r'<img \1src=""', sortie)
     sortie = sortie.replace("<img ", '<img loading="lazy" ')
@@ -263,9 +279,14 @@ def ip_client(request: Request):
     ip = request.client.host if request.client else ""
     try:
         if PROXYS and any(ipaddress.ip_address(ip) in n for n in PROXYS):
-            fw = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-            if fw:
-                ipaddress.ip_address(fw); return fw
+            # on lit X-Forwarded-For de droite à gauche : la dernière adresse qui n'est pas un proxy de confiance
+            # est celle que le proxy a vue ; les adresses plus à gauche peuvent être inventées par le visiteur
+            for fw in reversed([x.strip() for x in request.headers.get("x-forwarded-for", "").split(",") if x.strip()]):
+                a = ipaddress.ip_address(fw)
+                if not any(a in n for n in PROXYS): return fw
+            reel = request.headers.get("x-real-ip", "").strip()
+            if reel:
+                ipaddress.ip_address(reel); return reel
     except ValueError:
         pass
     return ip
@@ -287,9 +308,12 @@ async def securite(request: Request, call_next):
     rep.headers.update({
         "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
         "Cache-Control": "public, max-age=31536000, immutable" if p.startswith(("/fonts/", "/icones/"))
-                         else "private, max-age=86400" if p.startswith("/api/images/") else "no-store",
+                         else "private, max-age=86400" if p.startswith(("/api/images/", "/api/fichiers/"))
+                         else "no-cache" if p == "/" else "private, no-cache" if p == "/api/donnees" else "no-store",
         "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     })
+    if p.startswith("/api/fichiers/") and request.query_params.get("voir"):
+        rep.headers["X-Frame-Options"] = "SAMEORIGIN"; rep.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
     if CFG["cookie_securise"]:
         rep.headers["Strict-Transport-Security"] = "max-age=31536000"
     return rep
@@ -343,14 +367,19 @@ def apparence():
 
 PAGE = {}
 @app.get("/", response_class=HTMLResponse)
-def page():
+def page(request: Request):
     nom, couleur = apparence()
     if (nom, couleur) not in PAGE:
         PAGE.clear()
         PAGE[nom, couleur] = ((APPDIR / "static" / "index.html").read_text(encoding="utf-8")
                 .replace("__NOM_APPLI__", html.escape(nom)).replace("__INITIALE__", html.escape(nom[0].upper()))
                 .replace("--accent:#7ea6ff", "--accent:" + couleur).replace("--accent:#3c63d6", "--accent:" + couleur))
-    return PAGE[nom, couleur]
+    import hashlib
+    contenu = PAGE[nom, couleur]
+    etag = '"' + hashlib.sha256(contenu.encode()).hexdigest()[:24] + '"'
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return HTMLResponse(contenu, headers={"ETag": etag})
 
 
 def fichiers(dossier, ext):
@@ -460,8 +489,11 @@ def memo_public(m):
         if len(ETAT.rendu) > 2000: ETAT.rendu.clear()
         ETAT.rendu[k] = rendre(m["md"])
     h, sections, plein = ETAT.rendu[k]
+    joints = re.findall(r"/api/fichiers/([A-Za-z0-9_-]{16,40})", m["md"])
+    if joints: plein = plein + " " + " ".join(texte_fichier(x) for x in dict.fromkeys(joints))
     return {**{x: m.get(x) for x in ("id", "cat", "titre", "resume", "tags", "cree", "modifie", "auteur", "auteur_nom", "modifie_par")},
             "md": m["md"], "html": h, "sections": sections, "plein": plein, "perso": True, "demo": bool(m.get("demo")),
+            "police": m.get("police", ""), "taille": m.get("taille", ""),
             "versions": len(m.get("historique", []))}
 
 
@@ -473,10 +505,16 @@ def donnees(request: Request):
     vus = domaines_visibles(u, perso)
     memos = [m for m in perso["memos"] if m["cat"] in vus]
     ids = {m["id"] for m in memos}
-    return {"categories": [dict(c, perso=True) for c in perso["categories"] if c["id"] in vus],
+    corps = json.dumps({"categories": [dict(c, perso=True) for c in perso["categories"] if c["id"] in vus],
             "fiches": [memo_public(m) for m in memos],
             # glossaire : un terme dont la fiche a été supprimée reste, sans le lien
-            "glossaire": [g if not g.get("f") or g["f"] in ids else dict(g, f="") for g in base()["glossaire"]]}
+            "glossaire": [g if not g.get("f") or g["f"] in ids else dict(g, f="") for g in base()["glossaire"]]},
+            ensure_ascii=False, separators=(",", ":")).encode()
+    import hashlib
+    etag = '"' + hashlib.sha256(corps + u["login"].encode()).hexdigest()[:24] + '"'
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return Response(corps, media_type="application/json", headers={"ETag": etag})
 
 
 COULEURS = ["#8fd3ff", "#ffb86b", "#9ef0b0", "#ff9ecf", "#c7b3ff", "#f5e07a", "#7ee0d0", "#ffa3a3"]
@@ -498,7 +536,10 @@ def valider(b, perso, u):
             perso["categories"].append({"id": cat, "nom": nouvelle, "couleur": COULEURS[len(perso["categories"]) % len(COULEURS)], "desc": "Mémos de l'équipe"})
     if cat not in domaines_visibles(u, perso): raise HTTPException(400, "Choisis un domaine")
     tags = [t.strip()[:40] for t in str(b.get("tags", "")).split(",") if t.strip()][:12]
-    return {"titre": titre, "cat": cat, "resume": str(b.get("resume", "")).strip()[:300], "tags": tags, "md": md_txt}
+    police, taille = str(b.get("police", "")), str(b.get("taille", ""))
+    return {"titre": titre, "cat": cat, "resume": str(b.get("resume", "")).strip()[:300], "tags": tags, "md": md_txt,
+            "police": police if police in ("systeme", "serif", "mono", "lisible") else "",
+            "taille": taille if taille in ("petite", "grande", "tresgrande") else ""}
 
 def nettoyer_categories(perso):
     """Les domaines de l'équipe restent, même vides : on les supprime dans le menu Domaines."""
@@ -620,6 +661,123 @@ def image_lire(iid: str, request: Request):
     return Response(contenu, media_type=type_)
 
 
+# ----------------------------------------------------------------- pièces jointes (PDF, scripts, fichiers texte)
+EXT_TEXTE = {"sh", "bash", "zsh", "ps1", "psm1", "bat", "cmd", "py", "pl", "rb", "js", "ts", "php", "sql", "conf", "cfg", "ini",
+             "cnf", "yml", "yaml", "json", "xml", "toml", "env", "txt", "log", "md", "csv", "service", "timer", "nginx", "rules"}
+FICHIER_MAX = 10 * 1024 * 1024
+ID_FICHIER = re.compile(r"[A-Za-z0-9_-]{16,40}")
+
+def nom_piece(brut):
+    from urllib.parse import unquote
+    n = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", unquote(brut or "")).strip(" .-")[:120]
+    if not n or "." not in n: raise HTTPException(400, "Nom de fichier manquant")
+    return n
+
+@app.post("/api/fichiers")
+async def fichier_envoyer(request: Request):
+    u = utilisateur(request, "redacteur")
+    nom = nom_piece(request.headers.get("x-nom"))
+    ext = nom.rsplit(".", 1)[1].lower()
+    if ext != "pdf" and ext not in EXT_TEXTE:
+        raise HTTPException(415, "Formats acceptés : PDF, scripts (.sh, .ps1, .py…) et fichiers texte (.conf, .yml, .txt…)")
+    if int(request.headers.get("content-length") or 0) > FICHIER_MAX: raise HTTPException(413, "Fichier trop lourd (10 Mo maximum)")
+    contenu = await request.body()
+    if not contenu: raise HTTPException(400, "Le fichier est vide")
+    if len(contenu) > FICHIER_MAX: raise HTTPException(413, "Fichier trop lourd (10 Mo maximum)")
+    if ext == "pdf":
+        if not contenu.startswith(b"%PDF-"): raise HTTPException(415, "Ce fichier n'est pas un PDF valide")
+        type_ = "application/pdf"
+    else:
+        if b"\x00" in contenu[:65536]: raise HTTPException(415, "Ce fichier n'est pas un fichier texte")
+        try: contenu.decode("utf-8")
+        except UnicodeDecodeError:
+            try: contenu = contenu.decode("cp1252").encode("utf-8")      # scripts Windows
+            except UnicodeDecodeError: raise HTTPException(415, "Encodage du texte non reconnu (UTF-8 attendu)")
+        type_ = "text/plain"
+    fid = secrets.token_urlsafe(18)
+    FICHIERS.mkdir(mode=0o700, exist_ok=True)
+    texte = extraire_texte(contenu, type_)
+    ecrire(FICHIERS / f"{fid}.enc", json.dumps({"nom": nom, "type": type_, "taille": len(contenu), "cree": int(time.time()),
+                                                 "texte": chiffrer(cle(), texte.encode()), **chiffrer(cle(), contenu)}))
+    audit("fichier_envoi", u["login"], ip_client(request), fichier=fid, taille=len(contenu))
+    return {"ok": True, "url": f"/api/fichiers/{fid}", "nom": nom, "taille": len(contenu)}
+
+def extraire_texte(contenu, type_):
+    if type_ == "text/plain": return contenu.decode("utf-8", "replace")[:300_000]
+    try:
+        from pypdf import PdfReader
+        lecteur = PdfReader(io.BytesIO(contenu))
+        return " ".join((p.extract_text() or "") for p in lecteur.pages[:300])[:300_000]
+    except Exception:
+        return ""                                            # PDF scanné, protégé ou pypdf absent : pas indexé
+
+TEXTES = {}
+def texte_fichier(fid):
+    if fid not in TEXTES:
+        try:
+            d = json.loads((FICHIERS / f"{fid}.enc").read_text())
+            TEXTES[fid] = dechiffrer(cle(), d["texte"]).decode() if "texte" in d else ""
+        except Exception:
+            TEXTES[fid] = ""
+    return TEXTES[fid]
+
+def lire_fichier(fid):
+    f = FICHIERS / f"{fid}.enc"
+    if not ID_FICHIER.fullmatch(fid) or not f.exists(): raise HTTPException(404, "Fichier introuvable")
+    d = json.loads(f.read_text())
+    return d["nom"], d["type"], dechiffrer(cle(), d)
+
+@app.get("/api/fichiers/{fid}")
+def fichier_lire(fid: str, request: Request, voir: int = 0):
+    utilisateur(request)
+    nom, type_, contenu = lire_fichier(fid)
+    from urllib.parse import quote
+    if voir and type_ == "text/plain":                       # contenu affiché dans la fiche
+        return Response(contenu, media_type="text/plain; charset=utf-8")
+    mode = "inline" if voir and type_ == "application/pdf" else "attachment"
+    return Response(contenu, media_type=type_ if mode == "inline" else "application/octet-stream",
+                    headers={"Content-Disposition": f"{mode}; filename*=UTF-8''{quote(nom)}"})
+
+
+def taille_enc(d):
+    return d.get("taille") or max(0, len(base64.b64decode(d.get("ct", ""))) - 16)
+
+@app.get("/api/fichiers")
+def fichiers_lister(request: Request):
+    utilisateur(request, "admin")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+    usage = {}
+    for m in perso["memos"]:
+        for x in set(re.findall(r"/api/(?:fichiers|images)/([A-Za-z0-9_-]{16,40})", m["md"])):
+            usage.setdefault(x, []).append({"id": m["id"], "titre": m["titre"]})
+    liste = []
+    for dossier, genre in ((FICHIERS, "fichier"), (IMAGES, "image")):
+        if not dossier.exists(): continue
+        for f in dossier.glob("*.enc"):
+            try: d = json.loads(f.read_text())
+            except Exception: continue
+            fid = f.stem
+            liste.append({"id": fid, "genre": genre, "nom": d.get("nom") or f"image-{fid[:6]}", "type": d.get("type", ""),
+                          "taille": taille_enc(d), "date": int(f.stat().st_mtime), "memos": usage.get(fid, [])})
+    liste.sort(key=lambda x: -x["date"])
+    return {"fichiers": liste}
+
+@app.delete("/api/fichiers/{fid}")
+def fichier_supprimer(fid: str, request: Request, genre: str = "fichier", force: int = 0):
+    u = utilisateur(request, "admin")
+    dossier = IMAGES if genre == "image" else FICHIERS
+    f = dossier / f"{fid}.enc"
+    if not ID_FICHIER.fullmatch(fid) or not f.exists(): raise HTTPException(404, "Fichier introuvable")
+    with ETAT.verrou:
+        perso = lire_memos(cle())
+    utilise = [m["titre"] for m in perso["memos"] if fid in m["md"]]
+    if utilise and not force: raise HTTPException(409, "Ce fichier est encore utilisé dans : " + ", ".join(utilise[:5]))
+    f.unlink(); TEXTES.pop(fid, None)
+    audit("fichier_suppression", u["login"], ip_client(request), fichier=fid, genre=genre)
+    return {"ok": True}
+
+
 # ----------------------------------------------------------------- export (.zip) et import (.md)
 def nom_fichier(t):
     t = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", t).strip(" .-")
@@ -645,7 +803,17 @@ def construire_export(perso):
                 pris.add(nom.lower())
                 def lien(x):
                     images.add(x.group(1)); return f"../images/{x.group(1)}"
-                z.writestr(f"{dossier}/{nom}.md", en_markdown(m, lien))
+                texte = en_markdown(m, lien)
+                def piece(x):
+                    try:
+                        n, _, contenu = lire_fichier(x.group(1))
+                        chemin = f"fichiers/{x.group(1)[:8]}-{n}"
+                        if chemin not in z.namelist(): z.writestr(chemin, contenu)
+                        return "../" + chemin.replace(" ", "%20")
+                    except HTTPException:
+                        return x.group(0)
+                texte = re.sub(r"/api/fichiers/([A-Za-z0-9_-]{16,40})", piece, texte)
+                z.writestr(f"{dossier}/{nom}.md", texte)
         for iid in sorted(images):
             try:
                 type_, contenu = lire_image(iid)

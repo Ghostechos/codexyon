@@ -7,3 +7,4 @@ cryptography==51.0.1
 Markdown==3.11.5
 smbprotocol==1.18.0
 pyspnego==0.13.0
+pypdf==7.4.2

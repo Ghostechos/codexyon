@@ -12,16 +12,19 @@ Le nom affiché et la couleur se choisissent à l'installation, puis se changent
 
 - **Part de zéro** : au premier démarrage, l'appli installe 4 domaines et 6 fiches d'exemple (bien démarrer, Linux, réseau, cybersécurité) et un petit glossaire. Ce sont des mémos ordinaires : l'administrateur les modifie ou les supprime librement. Votre équipe écrit le reste.
 - **Mémos d'équipe** : chaque rédacteur ajoute ses procédures en Markdown, avec un modèle « Commandes / Bonnes pratiques » et un aperçu. Elles apparaissent dans les domaines, la recherche et l'index, avec leur auteur.
+- **Éditeur avec barre de mise en forme** : gras, italique, titres, listes, citations, code, liens, et police, taille ou couleur sur une partie du texte. Police et taille du texte réglables pour tout le mémo. Des **modèles** pour démarrer : procédure pas à pas, dépannage d'un incident, script documenté, fiche d'un service.
 - **Images** dans les mémos : coller une capture d'écran (`Ctrl + V`), la glisser ou la choisir. Elles sont chiffrées sur le disque comme les mémos.
+- **Fichiers joints** : PDF, scripts (`.sh`, `.ps1`, `.py`…) et fichiers de configuration (`.conf`, `.yml`, `.json`…), 10 Mo maximum, chiffrés sur le disque. Ils s'affichent en bas du mémo : aperçu du PDF, contenu du script avec bouton Copier, téléchargement. **Leur texte est cherchable** depuis la recherche.
 - **Historique** de chaque mémo : les 20 dernières versions, avec qui a modifié quoi et quand, et un bouton pour revenir en arrière.
 - **Export et import** : télécharger un mémo en `.md`, exporter tous les mémos et leurs images en `.zip`, importer des fichiers Markdown existants.
 - **Paramètres**, pour les administrateurs, avec des onglets :
   - **Apparence** : nom de l'appli et couleur du thème, modifiables à tout moment ;
   - **Utilisateurs** : créer les comptes, choisir leur rôle, les désactiver, leur donner un nouveau mot de passe, les supprimer ;
   - **Domaines** : créer, renommer, changer la couleur, choisir **qui les voit** (tout le monde, rédacteurs et admins, ou admins seulement), exporter ;
+  - **Fichiers** : tous les fichiers joints et images, leur taille, les mémos qui les utilisent, et la suppression de ceux qui ne servent plus ;
   - **Sauvegarde** : copie chaque nuit vers un **partage Windows ou Samba** (`\\serveur\partage\dossier`, identifiant, mot de passe), avec un bouton pour tester la connexion ;
   - **Journal** d'activité.
-- **Recherche instantanée** (`Ctrl + K`), favoris, fiches récentes, impression, mode sombre et mode clair.
+- **Recherche instantanée** (`Ctrl + K`), favoris, fiches récentes, impression, mode sombre et mode clair. Pour ne pas se perdre : le domaine de la fiche ouverte reste surligné, « Fiche 3 sur 10 », fiche précédente et suivante, autres domaines en bas de page, bouton pour remonter.
 - **Sauvegarde** au choix : votre logiciel habituel, la copie vers un partage réseau réglée dans Paramètres, ou une sauvegarde locale facultative proposée à l'installation.
 - **Utilisable sur téléphone** et installable sur l'écran d'accueil.
 
@@ -119,12 +122,16 @@ codexyon/
 |---|---|---|
 | ![](docs/captures/parametres-sauvegarde.png) | ![](docs/captures/utilisateurs.png) | ![](docs/captures/domaines.png) |
 
+| Écrire avec la barre de mise en forme | Fichiers joints en bas du mémo | Paramètres : fichiers |
+|---|---|---|
+| ![](docs/media/creer-2-mise-en-forme.jpg) | ![](docs/media/creer-5-resultat.jpg) | ![](docs/media/ecran-parametres-fichiers.jpg) |
+
 *Les captures montrent une installation de démonstration nommée « DocIT Acme ».*
 
 ## Documentation
 
 - [Installation, HTTPS, mise à jour et Docker à la main](docs/installation.md)
-- [Écrire des mémos : images, historique, export et import](docs/memos.md)
+- [Écrire des mémos : créer un mémo, mise en forme, fichiers joints, images, historique, export et import](docs/memos.md)
 - [Paramètres : apparence et sauvegarde vers un partage réseau](docs/parametres.md)
 - [Gérer les domaines](docs/domaines.md)
 - [Gérer les utilisateurs](docs/utilisateurs.md)

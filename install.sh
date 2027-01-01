@@ -10,6 +10,7 @@
 #  Relancer le script = mise à jour : configuration, clé, comptes et mémos conservés.
 # =====================================================================
 set -euo pipefail
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"   # « su » sans « - » ne donne pas /usr/sbin (useradd, groupadd…)
 grep -qi '^c\.utf-\?8$' <<<"$(locale -a 2>/dev/null)" && export LC_ALL=C.UTF-8   # pour aligner les accents
 
 # ------------------------------------------------------------- affichage

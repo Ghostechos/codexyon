@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>__NOM_APPLI__</title>
 <style>
 @font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
@@ -411,6 +413,108 @@ tr.alerte td{color:#ffb4a8}
 @media (hover:none){.binder:hover,.item:hover,.dom:hover{border-color:var(--line)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.top,aside,.toc,.pager,.copy,.fiche-actions{display:none!important} .shell{display:block} body{background:#fff;color:#000}}
+:root{--r-l:16px;--r-m:12px;--r-s:8px;--lift:0 1px 2px rgba(0,0,0,.25)}
+
+/* ================= repérage ================= */
+.fiche-head .crumb .pos{margin-left:12px;padding:2px 9px;border-radius:99px;font-size:12.5px;color:var(--muted);background:var(--bg2);border:1px solid var(--line)}
+.pager{gap:12px;margin-top:52px}
+.pager a{padding:14px 18px;border-radius:var(--r-m);box-shadow:var(--lift);transition:border-color .15s}
+.pager small{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;margin-bottom:2px}
+.retour-dom{display:inline-block;margin-top:16px;font-size:14.5px;font-weight:600;color:var(--c);text-decoration:none}
+.retour-dom:hover{text-decoration:underline}
+.domhead h1{display:flex;align-items:center;gap:14px}
+.domhead .pastille{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:var(--r-s);font-size:22px;color:var(--c);
+  background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)}
+.vide-dom{color:var(--faint)}
+.autres{margin-top:44px;max-width:1240px}
+.autres b{display:block;font:600 12.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--faint);margin-bottom:10px}
+.autres div{display:flex;flex-wrap:wrap;gap:8px}
+.autres a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);text-decoration:none;font-size:14.5px}
+.autres a:hover{border-color:var(--c)}
+.autres a i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.autres a small{color:var(--faint);font-size:12.5px}
+#remonter{position:fixed;right:22px;bottom:22px;z-index:30;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--text);
+  display:grid;place-items:center;box-shadow:0 6px 20px -8px rgba(0,0,0,.5);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
+#remonter.show{opacity:1;pointer-events:auto;transform:none}
+#remonter:hover{border-color:var(--accent);color:var(--accent)}
+#remonter svg{width:20px;height:20px}
+@media (max-width:860px){#remonter{bottom:calc(84px + env(safe-area-inset-bottom));right:14px}.fiche-head .crumb .pos{display:inline-block;margin:6px 0 0}}
+@media (prefers-reduced-motion:reduce){#remonter{transition:none}}
+/* optimisation : le navigateur ne dessine les cartes hors écran qu'au besoin */
+.dom,.list .item{content-visibility:auto;contain-intrinsic-size:auto 360px}
+.list .item{contain-intrinsic-size:auto 96px}
+
+/* ================= boutons de fiche : jamais tassés ================= */
+.fiche-actions{flex-wrap:wrap;gap:8px}
+.fiche-actions .btn{flex:none;white-space:nowrap;height:auto;min-height:40px;padding:0 14px}
+.fiche-actions .btn svg{width:16px;height:16px;flex:none}
+.fiche-head h1{line-height:1.12}
+.fiche-head .perso-tag{position:relative;top:-4px}
+.auteur{margin:10px 0 14px}
+.tags{margin-top:2px}
+/* éditeur : échantillon du texte */
+.echantillon{margin:-4px 0 18px;padding:12px 14px;border:1px dashed var(--line2);border-radius:var(--r-m);color:var(--muted);font-size:16.5px}
+.fiche pre,.fiche code,.preview pre,.preview code{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ================= pièces jointes ================= */
+.pieces{margin:40px 0 8px;padding-top:22px;border-top:1px solid var(--line)}
+.pieces-titre{font:600 17px "IBM Plex Mono",ui-monospace,monospace;margin-bottom:14px}
+.pieces-titre small{display:inline-block;width:auto;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:12.5px;color:var(--muted);background:var(--bg2);border:1px solid var(--line)}
+.piece-lien{color:var(--c,var(--accent));font-weight:600}
+.piece .btn.primaire{border-color:color-mix(in srgb,var(--c,var(--accent)) 60%,var(--line2));color:var(--text);background:color-mix(in srgb,var(--c,var(--accent)) 14%,var(--panel))}
+.piece{margin:12px 0;max-width:820px;border:1px solid var(--line2);border-radius:var(--r-m);background:var(--panel);box-shadow:var(--lift);overflow:hidden;font-family:"IBM Plex Sans",sans-serif;font-size:15px}
+.piece-tete{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.piece-ext{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:var(--r-s);font:700 12px "IBM Plex Mono",monospace;text-transform:lowercase;
+  color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--accent)) 28%,transparent)}
+.piece.pdf .piece-ext{color:#ff8f8f;background:rgba(255,120,120,.12);box-shadow:inset 0 0 0 1px rgba(255,120,120,.3)}
+.piece-nom{flex:1;min-width:0}
+.piece-nom b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.piece-nom small{color:var(--faint);font-size:13px}
+.piece-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.piece-act .btn{white-space:nowrap;min-height:38px}
+.piece-corps{border-top:1px solid var(--line);padding:0 12px 4px}
+.piece-corps .code{margin:12px 0 8px}
+.piece-corps pre{max-height:520px;overflow:auto}
+@media (max-width:560px){.piece-tete{flex-wrap:wrap}.piece-act{width:100%;justify-content:flex-start}}
+
+/* ================= mise en forme ================= */
+.fmt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;margin-bottom:8px;border:1px solid var(--line2);border-radius:var(--r-m);background:var(--panel)}
+.fmt button{min-height:36px;min-width:36px;padding:0 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text);font-size:14px}
+.fmt button:hover,.fmt button:focus-visible{background:var(--bg2);border-color:var(--line2)}
+.fmt button code{font-size:13px}
+.fmt mark{background:color-mix(in srgb,#f5c542 45%,transparent);color:inherit;padding:0 3px;border-radius:3px}
+.fmt-sep{width:1px;height:24px;background:var(--line2);margin:0 4px}
+.fmt-sel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.fmt-sel select{min-height:36px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--text);padding:0 8px;font:inherit;font-size:14px}
+.fmt-aide{margin:0 0 10px;color:var(--faint);font-size:13px}
+.t-systeme{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.t-serif{font-family:Georgia,Cambria,"Times New Roman",serif}
+.t-mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.94em}.t-lisible{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif}
+.t-petite{font-size:.86em}.t-grande{font-size:1.2em}.t-tresgrande{font-size:1.45em;line-height:1.3}
+.t-rouge{color:#f87171}.t-orange{color:#fb923c}.t-vert{color:#4ade80}.t-bleu{color:#60a5fa}.t-violet{color:#c084fc}
+.t-surligne{background:color-mix(in srgb,#f5c542 35%,transparent);padding:0 3px;border-radius:3px}.t-souligne{text-decoration:underline;text-underline-offset:3px}
+:root[data-theme="light"] .t-rouge{color:#b91c1c}:root[data-theme="light"] .t-orange{color:#c2410c}:root[data-theme="light"] .t-vert{color:#15803d}
+:root[data-theme="light"] .t-bleu{color:#1d4ed8}:root[data-theme="light"] .t-violet{color:#7e22ce}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .t-rouge{color:#b91c1c}:root:not([data-theme="dark"]) .t-orange{color:#c2410c}
+  :root:not([data-theme="dark"]) .t-vert{color:#15803d}:root:not([data-theme="dark"]) .t-bleu{color:#1d4ed8}:root:not([data-theme="dark"]) .t-violet{color:#7e22ce}}
+.fiche blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--c,var(--accent));background:var(--panel);border-radius:0 var(--r-s) var(--r-s) 0;color:var(--muted)}
+body:has(#memoForm) #remonter{display:none}
+/* aperçu PDF */
+.piece-pdf{display:block;width:100%;height:min(72vh,760px);border:0;margin:12px 0 8px;border-radius:var(--r-s);background:#fff}
+/* Paramètres > Fichiers */
+.fstats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.fstats div{min-width:150px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--panel)}
+.fstats b{display:block;font:600 24px "IBM Plex Mono",ui-monospace,monospace}.fstats span{color:var(--faint);font-size:13.5px}
+.ffiltres{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.ffiltres button{min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);color:var(--muted);font-size:14px}
+.ffiltres button.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.ffiltres button.danger{margin-left:auto;color:#ff8f8f;border-color:rgba(255,120,120,.4)}
+.fliste{display:grid;gap:8px;max-width:1100px}
+.frow{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--panel)}
+.fvignette{width:44px;height:44px;flex:none;object-fit:cover;border-radius:var(--r-s);border:1px solid var(--line)}
+.fnom{flex:1;min-width:0}.fnom b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnom small{display:block;color:var(--faint);font-size:13px;margin-top:2px}.fnom small a{color:var(--muted)}
+.fnom .inutile{color:#fbbf24}
+@media (max-width:640px){.frow{flex-wrap:wrap}.frow .piece-act{width:100%;justify-content:flex-start}.ffiltres button.danger{margin-left:0}}
 </style>
 </head>
 <body class="locked">
@@ -613,9 +717,11 @@ function itemFiche(f, extra){
 function vueCategorie(id){
   const c = CAT[id]; if(!c) return vueAccueil();
   const liste = D.fiches.filter(f => f.cat === id);
-  $("#view").innerHTML = `<div class="pagehead" style="--c:${c.couleur}"><div class="crumb"><a href="#/">Accueil</a> / Domaine</div>
-    <h1>${esc(c.nom)}</h1><p>${esc(c.desc)} · ${liste.length} fiches</p></div>
-    <div class="list">${liste.map(f => itemFiche(f)).join("")}</div>`;
+  $("#view").innerHTML = `<div class="pagehead domhead" style="--c:${c.couleur}"><div class="crumb"><a href="#/">Accueil</a> / Domaine</div>
+    <h1><span class="pastille" aria-hidden="true">${esc((c.nom.trim()[0] || "?").toUpperCase())}</span>${esc(c.nom)}</h1><p>${esc(c.desc)}${c.desc ? " · " : ""}${liste.length} fiche${liste.length > 1 ? "s" : ""}</p></div>
+    <div class="list">${liste.map(f => itemFiche(f)).join("") || `<p class="vide-dom">Aucune fiche dans ce domaine pour l'instant.</p>`}</div>
+    <nav class="autres" aria-label="Autres domaines"><b>Autres domaines</b><div>${D.categories.filter(x => x.id !== id).map(x =>
+      `<a href="#/cat/${x.id}" style="--c:${x.couleur}"><i></i>${esc(x.nom)}<small>${D.fiches.filter(f => f.cat === x.id).length}</small></a>`).join("")}</div></nav>`;
 }
 
 function decorerCode(racine, couleur){
@@ -664,7 +770,7 @@ function vueFiche(id){
   const fav = FAV.includes(f.id);
   const liesGloss = D.glossaire.filter(g => g.f === f.id);
   $("#view").innerHTML = `<div class="fiche-wrap" style="--c:${c.couleur}"><article>
-      <header class="fiche-head"><div class="crumb"><a href="#/">Accueil</a> / <a href="#/cat/${c.id}">${esc(c.nom)}</a></div>
+      <header class="fiche-head"><div class="crumb"><a href="#/">Accueil</a> / <a href="#/cat/${c.id}">${esc(c.nom)}</a><span class="pos">Fiche ${i + 1} sur ${freres.length}</span></div>
         <h1>${esc(f.titre)}${f.perso ? `<span class="perso-tag">${f.demo ? "Exemple" : "Mémo d’équipe"}</span>` : ""}</h1>${f.resume ? `<p class="r">${esc(f.resume)}</p>` : ""}${f.demo ? `<p class="auteur">Fiche d'exemple installée avec l'appli${peut("admin") ? " : modifie-la ou supprime-la librement" : ""}.</p>` : f.perso ? `<p class="auteur">Écrit par ${esc(f.auteur_nom || f.auteur || "?")}${f.modifie_par && f.modifie !== f.cree ? `, modifié le ${new Date(f.modifie * 1000).toLocaleDateString("fr-FR")} par ${esc(f.modifie_par)}` : ""}</p>` : ""}
         <div class="tags">${f.tags.map(t => `<a href="#/recherche/${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}</div>
         <div class="fiche-actions"><button class="btn ${fav ? "on" : ""}" id="favBtn"><svg><use href="#i-star"/></svg>${fav ? "Dans les favoris" : "Ajouter aux favoris"}</button>
@@ -673,10 +779,12 @@ function vueFiche(id){
       </header>
       <div class="fiche" id="corps">${f.html}</div>
       ${liesGloss.length ? `<h2 style="font:700 19px 'IBM Plex Sans',sans-serif;margin:36px 0 6px">Termes liés</h2>${liesGloss.map(g => `<dl class="gloss"><dt>${esc(g.t)}</dt><dd>${esc(g.d)}</dd></dl>`).join("")}` : ""}
-      <nav class="pager">${prev ? `<a href="#/fiche/${prev.id}"><small>Précédente</small>${esc(prev.titre)}</a>` : ""}${next ? `<a class="next" href="#/fiche/${next.id}"><small>Suivante</small>${esc(next.titre)}</a>` : ""}</nav>
+      <nav class="pager" aria-label="Dans ce domaine">${prev ? `<a href="#/fiche/${prev.id}"><small>Fiche précédente</small>${esc(prev.titre)}</a>` : ""}${next ? `<a class="next" href="#/fiche/${next.id}"><small>Fiche suivante</small>${esc(next.titre)}</a>` : ""}</nav>
+      <a class="retour-dom" href="#/cat/${c.id}">Toutes les fiches ${esc(c.nom)} (${freres.length})</a>
     </article>
     <nav class="toc" aria-label="Sur cette page">${f.sections.length ? `<b>Sur cette page</b>${f.sections.map(s => `<a href="#/fiche/${f.id}/${s.a}">${esc(s.t)}</a>`).join("")}` : ""}</nav></div>`;
   decorerCode($("#corps"), c.couleur);
+  styleTexte($("#corps"), f.police, f.taille); decorerPieces($("#corps"));
   if(f.perso && peutSupprimer(f)) $("#delBtn").onclick = async () => {
     if(!confirm(`Supprimer le mémo « ${f.titre} » ?`)) return;
     try { await api("DELETE", "/api/memos/" + encodeURIComponent(f.id)); FAV = FAV.filter(x => x !== f.id); store.set("favoris", FAV);
@@ -834,6 +942,11 @@ const BLOCS = [
   ["Tableau", "\n| Colonne | Colonne |\n|---|---|\n| valeur | valeur |\n"],
   ["Liste à cocher", "\n- [ ] étape 1\n- [ ] étape 2\n"],
 ];
+const POLICES = {"": ["Par défaut", ""], systeme: ["Police du système", "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"],
+  serif: ["Avec empattements", "Georgia,Cambria,'Times New Roman',serif"], mono: ["Chasse fixe", "'IBM Plex Mono',ui-monospace,monospace"],
+  lisible: ["Très lisible", "Verdana,Tahoma,'DejaVu Sans',sans-serif"]};
+const TAILLES = {petite: ["Petite", "15px"], "": ["Normale", ""], grande: ["Grande", "18.5px"], tresgrande: ["Très grande", "21px"]};
+function styleTexte(el, police, taille){ if(!el) return; el.style.fontFamily = (POLICES[police] || POLICES[""])[1]; el.style.fontSize = (TAILLES[taille] || TAILLES[""])[1]; }
 function vueEditeur(id){
   if(!peut("redacteur")) return vueAccueil();
   const f = id ? FICHE[id] : null;
@@ -849,6 +962,12 @@ function vueEditeur(id){
         <label class="field"><span>Mots-clés</span><input id="mTags" value="${esc((f?.tags || []).join(", "))}" placeholder="proxmox, sauvegarde, vm"><small>Séparés par des virgules : ils servent à la recherche.</small></label>
       </div>
       <label class="field"><span>Résumé</span><input id="mResume" maxlength="300" value="${esc(f?.resume || "")}" placeholder="Une ligne, affichée sous le titre et dans les listes"></label>
+      <div class="row2">
+        <label class="field"><span>Police du texte</span><select id="mPolice">${Object.entries(POLICES).map(([k, [n]]) => `<option value="${k}" ${(f?.police || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label class="field"><span>Taille du texte</span><select id="mTaille">${Object.entries(TAILLES).map(([k, [n]]) => `<option value="${k}" ${(f?.taille || "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      </div>
+      <p class="echantillon" id="mEchantillon">Voici à quoi ressemblera le texte du mémo. Les blocs de commandes gardent leur police.</p>
+      ${f ? "" : `<label class="field"><span>Modèle</span><select id="mModele">${Object.entries(MODELES).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join("")}</select><small>Une structure de départ que tu peux modifier librement.</small></label>`}
       <div class="field"><span>Contenu</span>
         <div class="tabs"><button type="button" class="on" id="tEcrire">Écrire</button><button type="button" id="tApercu">Aperçu</button></div>
         <div id="zEcrire"><div class="tools">${BLOCS.map((b, i) => `<button type="button" data-b="${i}">+ ${b[0]}</button>`).join("")}</div>
@@ -869,12 +988,15 @@ function vueEditeur(id){
   $("#tApercu").onclick = async () => {
     onglet(false); $("#mApercu").textContent = "…";
     try { const r = await api("POST", "/api/apercu", {md: ta.value}); $("#mApercu").innerHTML = r.html; decorerCode($("#mApercu")); } catch(e){ $("#mApercu").textContent = e.message; }
+    styleTexte($("#mApercu"), $("#mPolice").value, $("#mTaille").value); decorerPieces($("#mApercu"));
   };
+  const majStyle = () => { styleTexte($("#mEchantillon"), $("#mPolice").value, $("#mTaille").value); styleTexte($("#mApercu"), $("#mPolice").value, $("#mTaille").value); };
+  $("#mPolice").onchange = majStyle; $("#mTaille").onchange = majStyle; majStyle();
   $("#memoForm").onsubmit = async e => {
     e.preventDefault(); $("#mGo").disabled = true; $("#mErr").textContent = "";
     const nouv = $("#mCat").value === "__nouveau";
     const corps = {titre: $("#mTitre").value, cat: nouv ? "" : $("#mCat").value, nouvelle_cat: nouv ? $("#mNouvelle").value : "",
-                   tags: $("#mTags").value, resume: $("#mResume").value, md: ta.value};
+                   tags: $("#mTags").value, resume: $("#mResume").value, md: ta.value, police: $("#mPolice").value, taille: $("#mTaille").value};
     try {
       const r = f ? await api("PUT", "/api/memos/" + encodeURIComponent(f.id), corps) : await api("POST", "/api/memos", corps);
       try { localStorage.removeItem("mnemo." + brouillon); } catch(x){}
@@ -1103,12 +1225,175 @@ async function ajouterImages(fichiers){
   }
   etat.textContent = n ? (n > 1 ? `${n} images ajoutées` : "Image ajoutée") : "";
 }
+const EXT_TEXTE = "sh bash zsh ps1 psm1 bat cmd py pl rb js ts php sql conf cfg ini cnf yml yaml json xml toml env txt log md csv service timer nginx rules".split(" ");
+const taillePiece = n => n < 1024 ? n + " o" : n < 1048576 ? Math.round(n / 1024) + " Ko" : (n / 1048576).toFixed(1).replace(".", ",") + " Mo";
+async function ajouterFichiers(fichiers){
+  const zone = $("#mMd"), etat = $("#mEnvoi"); let n = 0;
+  for(const f of fichiers){
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if(ext !== "pdf" && !EXT_TEXTE.includes(ext)){ toast(`« ${f.name} » : formats acceptés : PDF, scripts et fichiers texte`); continue; }
+    if(f.size > 10 * 1024 * 1024){ toast(`« ${f.name} » : 10 Mo maximum`); continue; }
+    etat.textContent = `Envoi de ${f.name}…`;
+    try {
+      const r = await fetch("/api/fichiers", {method: "POST", credentials: "same-origin", headers: {"X-Codex": "1", "X-Nom": encodeURIComponent(f.name), "Content-Type": "application/octet-stream"}, body: f});
+      const j = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(j.detail || "Envoi du fichier impossible");
+      const lienNouveau = `[${j.nom.replace(/[\[\]]/g, "")}](${j.url} "${taillePiece(j.taille)}")`;
+      const nomRe = j.nom.replace(/[\[\]]/g, "").replace(/[.*+?^${}()|\\]/g, "\\$&");
+      const ancien = new RegExp(`\\[${nomRe}\\]\\(/api/fichiers/[A-Za-z0-9_-]{16,40}(?: "[^"]*")?\\)`, "g");
+      if(ancien.test(zone.value)){ zone.value = zone.value.replace(ancien, lienNouveau); toast(`« ${j.nom} » remplacé par la nouvelle version`); }
+      else zone.value = zone.value.replace(/\s*$/, "") + `\n\n${lienNouveau}\n`;
+      n++;
+    } catch(e){ toast(e.message); }
+  }
+  etat.textContent = n ? (n > 1 ? `${n} fichiers joints` : "Fichier joint") : "";
+}
+/* pièces jointes : toujours regroupées en bas du mémo, dans « Fichiers joints » */
+function decorerPieces(racine){
+  if(!racine) return;
+  const liens = [...racine.querySelectorAll('a[href^="/api/fichiers/"]')]; if(!liens.length) return;
+  const vus = new Map();          // un même fichier (même nom, même taille) joint deux fois n'apparaît qu'une fois
+  liens.forEach(a => {
+    const url = a.getAttribute("href").split("?")[0], nom = a.textContent.trim() || "fichier", taille = a.getAttribute("title") || "";
+    const cleF = nom + "|" + taille;
+    if(!vus.has(cleF)) vus.set(cleF, {url, nom, taille, n: vus.size + 1}); else vus.get(cleF).url = url;   // garde le plus récent
+    const p = a.parentElement;
+    const vide = n => !n || (n.nodeType === 3 && !n.textContent.trim());
+    let av = a.previousSibling, ap = a.nextSibling;
+    while(av && vide(av) && av.previousSibling) av = av.previousSibling;
+    while(ap && vide(ap) && ap.nextSibling) ap = ap.nextSibling;
+    const auDebut = vide(a.previousSibling) && (!av || vide(av)), aLaFin = vide(a.nextSibling) && (!ap || vide(ap));
+    if(p.tagName === "P" && (auDebut || aLaFin)){              // nom en début/fin de phrase ou seul : retiré, la carte est en bas
+      const voisin = auDebut ? a.nextSibling : a.previousSibling;
+      a.remove();
+      if(voisin && voisin.nodeType === 3) voisin.textContent = auDebut ? voisin.textContent.replace(/^\s+/, "") : voisin.textContent.replace(/\s+$/, "");
+      if(p.firstChild && p.firstChild.nodeType === 3) p.firstChild.textContent = p.firstChild.textContent.replace(/^./, c => c.toUpperCase());
+    } else {                                                    // au milieu d'une phrase : lien qui descend jusqu'à la carte
+      const r = document.createElement("a"); r.className = "piece-lien"; r.href = "#"; r.textContent = nom;
+      r.onclick = e => { e.preventDefault(); racine.querySelector(`#piece-${vus.get(cleF).n}`)?.scrollIntoView({behavior: "smooth", block: "center"}); };
+      a.replaceWith(r);
+    }
+  });
+  racine.querySelectorAll("p").forEach(p => { if(!p.textContent.trim() && !p.querySelector("img")) p.remove(); });
+  const zone = document.createElement("section"); zone.className = "pieces";
+  zone.innerHTML = `<div class="pieces-titre">Fichiers joints <small>${vus.size}</small></div>`;
+  for(const {url, nom, taille, n} of vus.values()){
+    const ext = (nom.split(".").pop() || "").toLowerCase(), pdf = ext === "pdf";
+    const carte = document.createElement("div"); carte.className = "piece" + (pdf ? " pdf" : ""); carte.id = "piece-" + n;
+    carte.innerHTML = `<div class="piece-tete"><span class="piece-ext">${esc(ext.slice(0, 4))}</span>
+        <div class="piece-nom"><b>${esc(nom)}</b><small>${pdf ? "Document PDF" : "Script ou fichier texte"}${taille ? " · " + esc(taille) : ""}</small></div>
+        <div class="piece-act">${pdf ? `<button class="btn" type="button" data-pdf>Aperçu</button><a class="btn" href="${url}?voir=1" target="_blank" rel="noopener">Ouvrir</a>` : `<button class="btn" type="button" data-voir>Voir le contenu</button>`}
+          <a class="btn primaire" href="${url}" download="${esc(nom)}">Télécharger</a></div></div>
+      <div class="piece-corps" hidden></div>`;
+    zone.appendChild(carte);
+    const bpdf = carte.querySelector("[data-pdf]");
+    if(bpdf) bpdf.onclick = () => { const corps = carte.querySelector(".piece-corps");
+      if(!corps.hidden){ corps.hidden = true; bpdf.textContent = "Aperçu"; return; }
+      if(!corps.firstChild) corps.innerHTML = `<iframe class="piece-pdf" src="${url}?voir=1" title="Aperçu de ${esc(nom)}"></iframe>`;
+      corps.hidden = false; bpdf.textContent = "Masquer l'aperçu"; };
+    const bouton = carte.querySelector("[data-voir]");
+    if(bouton) bouton.onclick = async () => {
+      const corps = carte.querySelector(".piece-corps");
+      if(!corps.hidden){ corps.hidden = true; bouton.textContent = "Voir le contenu"; return; }
+      if(!corps.dataset.charge){
+        bouton.textContent = "Chargement…";
+        try { const r = await fetch(url + "?voir=1", {credentials: "same-origin"}); if(!r.ok) throw new Error();
+              const langue = {sh: "bash", bash: "bash", zsh: "bash", ps1: "powershell", psm1: "powershell", py: "python", yml: "yaml", yaml: "yaml", json: "json", sql: "sql"}[ext] || ext;
+              corps.innerHTML = `<pre><code class="language-${esc(langue)}"></code></pre>`; corps.querySelector("code").textContent = await r.text();
+              decorerCode(corps); corps.dataset.charge = "1"; }
+        catch(e){ toast("Lecture du fichier impossible"); bouton.textContent = "Voir le contenu"; return; }
+      }
+      corps.hidden = false; bouton.textContent = "Masquer le contenu";
+    };
+  }
+  racine.appendChild(zone);
+}
+/* ---------- barre de mise en forme ---------- */
+const STYLE_GROUPES = {police: ["systeme", "serif", "mono", "lisible"], taille: ["petite", "grande", "tresgrande"],
+  couleur: ["rouge", "orange", "vert", "bleu", "violet"]};
+function entourer(zone, avant, apres, defaut){
+  const a = zone.selectionStart, b = zone.selectionEnd, sel = zone.value.slice(a, b) || defaut;
+  zone.setRangeText(avant + sel + apres, a, b, "select");
+  zone.selectionStart = a + avant.length; zone.selectionEnd = a + avant.length + sel.length; zone.focus();
+  zone.dispatchEvent(new Event("input"));
+}
+function prefixerLignes(zone, prefixe){
+  let a = zone.selectionStart, b = zone.selectionEnd; const v = zone.value;
+  a = v.lastIndexOf("\n", a - 1) + 1; const fin = v.indexOf("\n", b); b = fin < 0 ? v.length : fin;
+  let n = 0;
+  const lignes = v.slice(a, b).split("\n").map(l => { n++; const p = typeof prefixe === "function" ? prefixe(n) : prefixe;
+    return l.startsWith(p) ? l.slice(p.length) : l.replace(/^(#{1,3} |> |- |\d+\. )/, "") ? p + l.replace(/^(#{1,3} |> |- |\d+\. )/, "") : p; });
+  // un bloc (liste, titre, citation) doit être séparé du paragraphe par une ligne vide
+  const avant = a > 0 && !/\n\s*\n$/.test(v.slice(0, a)) && v.slice(0, a).trim() ? "\n" : "";
+  const apres = b < v.length && v.slice(b + 1).trim() && !/^\n[ \t]*\n/.test(v.slice(b)) ? "\n" : "";
+  zone.setRangeText(avant + lignes.join("\n") + apres, a, b, "select");
+  zone.selectionStart = a + avant.length; zone.selectionEnd = zone.selectionStart + lignes.join("\n").length;
+  zone.focus(); zone.dispatchEvent(new Event("input"));
+}
+function appliquerStyle(zone, mot){
+  const a = zone.selectionStart, b = zone.selectionEnd; let sel = zone.value.slice(a, b);
+  if(!sel){ toast("Sélectionne d'abord le texte à mettre en forme"); return; }
+  let mots = [], m = sel.match(/^\{\{([a-z ]+)\|([\s\S]*)\}\}$/);
+  if(m){ mots = m[1].split(" "); sel = m[2]; }
+  if(mot === "aucun") mots = [];
+  else { const groupe = Object.values(STYLE_GROUPES).find(g => g.includes(mot)) || [mot];
+         const deja = mots.includes(mot); mots = mots.filter(x => !groupe.includes(x)); if(!deja) mots.push(mot); }
+  const texte = mots.length ? `{{${mots.join(" ")}|${sel}}}` : sel;
+  zone.setRangeText(texte, a, b, "select"); zone.focus(); zone.dispatchEvent(new Event("input"));
+}
+function barreFormat(zone){
+  const B = [["Gras", "<b>G</b>", () => entourer(zone, "**", "**", "texte en gras")],
+             ["Italique", "<i>I</i>", () => entourer(zone, "*", "*", "texte en italique")],
+             ["Titre de section", "Titre", () => prefixerLignes(zone, "## ")],
+             ["Sous-titre", "Sous-titre", () => prefixerLignes(zone, "### ")],
+             ["Liste à puces", "• Liste", () => prefixerLignes(zone, "- ")],
+             ["Liste numérotée", "1. Liste", () => prefixerLignes(zone, n => n + ". ")],
+             ["Citation ou remarque", "❝ Citation", () => prefixerLignes(zone, "> ")],
+             ["Code dans la phrase", "<code>code</code>", () => entourer(zone, "`", "`", "commande")],
+             ["Lien", "Lien", () => { const u = prompt("Adresse du lien :", "https://"); if(u) entourer(zone, "[", `](${u.trim()})`, "texte du lien"); }]];
+  const choix = (id, titre, opts) => `<label class="fmt-sel" title="${titre} de la sélection"><span>${titre}</span><select id="${id}"><option value="">—</option>${opts.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>`;
+  zone.closest("#zEcrire").insertAdjacentHTML("afterbegin", `<div class="fmt" role="toolbar" aria-label="Mise en forme">
+    ${B.map(([t, l], i) => `<button type="button" data-f="${i}" title="${t}" aria-label="${t}">${l}</button>`).join("")}
+    <span class="fmt-sep"></span>
+    ${choix("fPolice", "Police", [["systeme", "Système"], ["serif", "Avec empattements"], ["mono", "Chasse fixe"], ["lisible", "Très lisible"]])}
+    ${choix("fTaille", "Taille", [["petite", "Petite"], ["grande", "Grande"], ["tresgrande", "Très grande"]])}
+    ${choix("fCouleur", "Couleur", [["rouge", "Rouge"], ["orange", "Orange"], ["vert", "Vert"], ["bleu", "Bleu"], ["violet", "Violet"]])}
+    <button type="button" data-s="surligne" title="Surligner la sélection"><mark>Surligner</mark></button>
+    <button type="button" data-s="souligne" title="Souligner la sélection"><u>Souligner</u></button>
+    <button type="button" data-s="aucun" title="Retirer police, taille et couleur de la sélection">Effacer le style</button></div>
+    <p class="fmt-aide">Sélectionne du texte puis choisis une mise en forme. Police et taille ici ne changent que la sélection ; celles du haut changent tout le mémo.</p>`);
+  const barre = zone.closest("#zEcrire").querySelector(".fmt");
+  barre.querySelectorAll("[data-f]").forEach(b => b.onclick = () => B[b.dataset.f][2]());
+  barre.querySelectorAll("[data-s]").forEach(b => b.onclick = () => appliquerStyle(zone, b.dataset.s));
+  ["fPolice", "fTaille", "fCouleur"].forEach(id => { const s = barre.querySelector("#" + id); s.onchange = () => { if(s.value) appliquerStyle(zone, s.value); s.value = ""; }; });
+  zone.addEventListener("keydown", e => {
+    if(!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if(k === "b"){ e.preventDefault(); B[0][2](); } else if(k === "i"){ e.preventDefault(); B[1][2](); } else if(k === "k"){ e.preventDefault(); B[8][2](); }
+  });
+}
+/* ---------- modèles de mémo ---------- */
+const MODELES = {
+  standard: ["Standard", null],
+  procedure: ["Procédure pas à pas", "À quoi sert cette procédure, et quand la suivre.\n\n## Avant de commencer\n\n- Accès nécessaires :\n- Temps estimé :\n- Sauvegarde faite : oui / non\n\n## Étapes\n\n1. Première étape.\n2. Deuxième étape.\n3. Troisième étape.\n\n```bash\n# commande de l'étape 2\ncommande --option\n```\n\n## Vérifier que ça marche\n\n- Ce qu'on doit voir à la fin.\n\n## Revenir en arrière\n\n- Comment annuler si ça se passe mal.\n"],
+  depannage: ["Dépannage d'un incident", "Le problème en une phrase.\n\n## Symptômes\n\n- Ce que voit l'utilisateur.\n- Message d'erreur exact :\n\n## Cause\n\nCe qui provoquait le problème.\n\n## Solution\n\n```bash\n# commande qui corrige\ncommande\n```\n\n## Vérification\n\n- Comment s'assurer que c'est réglé.\n\n## Pour éviter que ça revienne\n\n- \n"],
+  script: ["Script documenté", "Ce que fait le script, en une phrase.\n\n## Utilisation\n\n```bash\nsudo ./mon-script.sh --option\n```\n\n## Paramètres\n\n| Option | Rôle |\n| --- | --- |\n| `--option` | Ce que fait l'option |\n\n## Prérequis\n\n- Paquets nécessaires :\n- Droits : root\n\n## Fichier\n\nJoins le script avec le bouton « + Fichier (PDF, script) » : il apparaîtra en bas du mémo.\n"],
+  service: ["Fiche d'un service", "Le service, son rôle et où il tourne.\n\n## Accès\n\n- Adresse :\n- Port :\n- Compte d'administration : voir le coffre de mots de passe\n\n## Commandes utiles\n\n```bash\nsudo systemctl status mon-service\nsudo journalctl -u mon-service -f\n```\n\n## Fichiers importants\n\n- Configuration :\n- Données :\n- Journaux :\n\n## Sauvegarde\n\n- Ce qui est sauvegardé, et où.\n"],
+  vide: ["Page vide", ""]};
 const vueEditeurBase = vueEditeur;
 vueEditeur = function(id){
   vueEditeurBase(id);
   const zone = $("#mMd"); if(!zone) return;
-  $("#zEcrire .tools").insertAdjacentHTML("beforeend", `<button type="button" class="img" id="mImage">+ Image</button><input type="file" id="mImageF" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>`);
-  zone.insertAdjacentHTML("afterend", `<div class="envoi" id="mEnvoi">Astuce : colle une capture d'écran (Ctrl + V) ou glisse une image ici.</div>`);
+  $("#zEcrire .tools").insertAdjacentHTML("beforeend", `<button type="button" class="img" id="mImage">+ Image</button><input type="file" id="mImageF" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden><button type="button" class="img" id="mFichier">+ Fichier (PDF, script)</button><input type="file" id="mFichierF" accept=".pdf,${EXT_TEXTE.map(e => "." + e).join(",")}" multiple hidden>`);
+  $("#mFichier").onclick = () => $("#mFichierF").click();
+  barreFormat(zone);
+  const modele = $("#mModele");
+  if(modele){ let dernier = zone.value;
+    modele.onchange = () => { const t = MODELES[modele.value][1] ?? MODELE;
+      if(zone.value.trim() && zone.value !== dernier && !confirm("Remplacer le contenu actuel par ce modèle ?")){ return; }
+      zone.value = t; dernier = t; zone.focus(); }; }
+  $("#mFichierF").onchange = e => { ajouterFichiers([...e.target.files]); e.target.value = ""; };
+  zone.insertAdjacentHTML("afterend", `<div class="envoi" id="mEnvoi">Astuce : colle une capture d'écran (Ctrl + V), ou glisse ici une image, un PDF ou un script.</div>`);
   $("#mImage").onclick = () => $("#mImageF").click();
   $("#mImageF").onchange = e => { ajouterImages([...e.target.files]); e.target.value = ""; };
   zone.addEventListener("paste", e => {
@@ -1117,7 +1402,8 @@ vueEditeur = function(id){
   });
   zone.addEventListener("dragover", e => { if([...e.dataTransfer.types].includes("Files")){ e.preventDefault(); zone.classList.add("depot"); } });
   zone.addEventListener("dragleave", () => zone.classList.remove("depot"));
-  zone.addEventListener("drop", e => { zone.classList.remove("depot"); if(e.dataTransfer.files.length){ e.preventDefault(); ajouterImages([...e.dataTransfer.files]); } });
+  zone.addEventListener("drop", e => { zone.classList.remove("depot"); if(e.dataTransfer.files.length){ e.preventDefault(); const tous = [...e.dataTransfer.files];
+    ajouterImages(tous.filter(f => f.type.startsWith("image/"))); ajouterFichiers(tous.filter(f => !f.type.startsWith("image/"))); } });
 };
 
 /* ---------- page d'un mémo : télécharger en .md, historique ---------- */
@@ -1185,7 +1471,7 @@ $("#impForm").onsubmit = async e => {
 
 /* ---------- Paramètres ---------- */
 const ONGLETS = [["apparence", "Apparence", "tout"], ["utilisateurs", "Utilisateurs", "admin"], ["domaines", "Domaines", "admin"],
-                 ["sauvegarde", "Sauvegarde", "tout"], ["journal", "Journal", "admin"]];
+                 ["fichiers", "Fichiers", "admin"], ["sauvegarde", "Sauvegarde", "tout"], ["journal", "Journal", "admin"]];
 function ongletsParametres(actif){
   const zone = document.querySelector("#view .pagehead"); if(!zone || document.querySelector("#view .onglets")) return;
   zone.querySelector(".crumb").innerHTML = `<a href="#/">Accueil</a> / <a href="#/parametres">Paramètres</a>`;
@@ -1200,7 +1486,46 @@ function vueParametres(onglet){
   if(!peut("admin")) return vueAccueil();
   const o = ONGLETS.find(x => x[0] === onglet && peut(x[2])) || ONGLETS.find(x => peut(x[2]));
   if(o[0] !== onglet){ history.replaceState(null, "", "#/parametres/" + o[0]); }
-  ({apparence: vueApparence, utilisateurs: vueUtilisateurs, domaines: vueDomaines, sauvegarde: vueSauvegarde, journal: vueJournal})[o[0]]();
+  ({apparence: vueApparence, utilisateurs: vueUtilisateurs, domaines: vueDomaines, fichiers: vueFichiers, sauvegarde: vueSauvegarde, journal: vueJournal})[o[0]]();
+}
+async function vueFichiers(){
+  let L; try { L = (await api("GET", "/api/fichiers")).fichiers; } catch(e){ return toast(e.message); }
+  let filtre = "tous";
+  const total = L.reduce((s, x) => s + x.taille, 0), inutiles = L.filter(x => !x.memos.length);
+  $("#view").innerHTML = `<div class="pagehead"><div class="crumb"></div><h1>Fichiers</h1><p>Les fichiers joints et les images des mémos, chiffrés sur le serveur.</p></div>
+    <div class="fstats"><div><b>${L.length}</b><span>fichier${L.length > 1 ? "s" : ""}</span></div><div><b>${taillePiece(total)}</b><span>au total</span></div>
+      <div><b>${inutiles.length}</b><span>inutilisé${inutiles.length > 1 ? "s" : ""}</span></div></div>
+    <div class="ffiltres" role="group" aria-label="Filtrer"><button type="button" data-v="tous" class="on">Tous</button><button type="button" data-v="fichier">Fichiers joints</button>
+      <button type="button" data-v="image">Images</button><button type="button" data-v="inutile">Inutilisés</button>
+      ${inutiles.length ? `<button type="button" class="danger" id="fPurger">Supprimer les ${inutiles.length} inutilisés</button>` : ""}</div>
+    <div class="fliste" id="fListe"></div>`;
+  ongletsParametres("fichiers");
+  const dessiner = () => {
+    const vus = L.filter(x => filtre === "tous" || (filtre === "inutile" ? !x.memos.length : x.genre === filtre));
+    $("#fListe").innerHTML = vus.length ? vus.map(x => {
+      const ext = x.genre === "image" ? "img" : (x.nom.split(".").pop() || "").toLowerCase().slice(0, 4);
+      const url = (x.genre === "image" ? "/api/images/" : "/api/fichiers/") + x.id;
+      return `<div class="frow" data-id="${x.id}">
+        ${x.genre === "image" ? `<img class="fvignette" src="${url}" alt="" loading="lazy">` : `<span class="piece-ext${ext === "pdf" ? " pdf" : ""}">${esc(ext)}</span>`}
+        <div class="fnom"><b>${esc(x.nom)}</b><small>${taillePiece(x.taille)} · ajouté le ${new Date(x.date * 1000).toLocaleDateString("fr-FR")}</small>
+          <small>${x.memos.length ? "Utilisé dans : " + x.memos.map(m => `<a href="#/fiche/${esc(m.id)}">${esc(m.titre)}</a>`).join(", ") : `<span class="inutile">Utilisé dans aucun mémo</span>`}</small></div>
+        <div class="piece-act"><a class="btn" href="${url}" ${x.genre === "image" ? `target="_blank" rel="noopener"` : `download="${esc(x.nom)}"`}>${x.genre === "image" ? "Voir" : "Télécharger"}</a>
+          <button class="btn danger" type="button" data-del="${x.id}">Supprimer</button></div></div>`; }).join("")
+      : `<p class="empty">Aucun fichier ici.</p>`;
+    $("#fListe").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      const x = L.find(y => y.id === b.dataset.del);
+      if(!confirm(x.memos.length ? `« ${x.nom} » est utilisé dans ${x.memos.length} mémo(s). Le supprimer quand même ? Le lien ne marchera plus.` : `Supprimer « ${x.nom} » ?`)) return;
+      try { await api("DELETE", `/api/fichiers/${x.id}?genre=${x.genre}&force=${x.memos.length ? 1 : 0}`); toast("Fichier supprimé"); vueFichiers(); } catch(e){ toast(e.message); }
+    });
+  };
+  document.querySelectorAll(".ffiltres [data-v]").forEach(b => b.onclick = () => { filtre = b.dataset.v;
+    document.querySelectorAll(".ffiltres [data-v]").forEach(x => x.classList.toggle("on", x === b)); dessiner(); });
+  if($("#fPurger")) $("#fPurger").onclick = async () => {
+    if(!confirm(`Supprimer les ${inutiles.length} fichiers utilisés dans aucun mémo ?`)) return;
+    let n = 0; for(const x of inutiles){ try { await api("DELETE", `/api/fichiers/${x.id}?genre=${x.genre}`); n++; } catch(e){} }
+    toast(`${n} fichier${n > 1 ? "s" : ""} supprimé${n > 1 ? "s" : ""}`); vueFichiers();
+  };
+  dessiner();
 }
 async function vueApparence(){
   let R; try { R = await api("GET", "/api/parametres"); } catch(e){ return toast(e.message); }
@@ -1299,13 +1624,16 @@ sidebar = function(route){ sidebarBase(route);
 $("#lockBtn").onclick = async () => { try { await api("POST", "/api/deconnexion"); } catch(e){} verrouiller(); };
 
 /* ---------- navigation ---------- */
+addEventListener("scroll", () => { const b = document.getElementById("remonter"); if(b) b.classList.toggle("show", scrollY > 700); }, {passive: true});
+document.addEventListener("DOMContentLoaded", () => document.body.insertAdjacentHTML("beforeend",
+  `<button id="remonter" type="button" aria-label="Remonter en haut de la page" onclick="window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`));
 function router(){
   const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
   const [r, a, b] = parts;
   document.body.classList.remove("menu");
   $("#progress").hidden = true; $("#progress").style.width = "0"; palFermer();
   if(r !== "recherche" && document.activeElement !== $("#q")) $("#q").value = "";
-  const cle = r === "cat" ? "cat/" + a : (r || "");
+  const cle = r === "cat" ? "cat/" + a : r === "fiche" && FICHE[a] ? "cat/" + FICHE[a].cat : (r || "");
   sidebar(cle);
   document.querySelectorAll("#tabbar [data-r]").forEach(t => t.classList.toggle("on", t.dataset.r === (r || "")));
   if(document.body.classList.contains("locked")) return;

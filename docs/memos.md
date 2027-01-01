@@ -2,6 +2,35 @@
 
 Les rédacteurs et les administrateurs écrivent les mémos avec **Nouveau mémo**. Le texte est en Markdown, avec un aperçu.
 
+## Créer un mémo
+
+1. Cliquez sur **Nouveau mémo**.
+2. Donnez un **titre**, choisissez le **domaine**, ajoutez des **mots-clés** (séparés par des virgules) et un **résumé** d'une ligne.
+3. Choisissez un **modèle** pour démarrer : procédure pas à pas, dépannage d'un incident, script documenté, fiche d'un service ou page vide.
+4. Réglez si besoin la **police** et la **taille** du texte : elles s'appliquent à tout le mémo, un échantillon montre le résultat.
+5. Écrivez le contenu. La **barre de mise en forme** ajoute la syntaxe pour vous : sélectionnez du texte puis cliquez sur Gras, Titre, Liste… Les boutons **+ Bloc Bash**, **+ Bloc PowerShell**, **+ Tableau** insèrent des blocs prêts à remplir.
+6. Vérifiez le rendu dans l'onglet **Aperçu**, puis **Ajouter le mémo**.
+
+### Mettre en forme une partie du texte
+
+Sélectionnez quelques mots, puis choisissez une **police**, une **taille** ou une **couleur** dans la barre, ou **Surligner** / **Souligner**. Dans le texte, cela s'écrit ainsi :
+
+```text
+{{rouge grande|Ne jamais redémarrer en journée}}
+```
+
+Les styles se combinent (`rouge grande`), **Effacer le style** les retire. Seuls ces styles sont acceptés : `systeme`, `serif`, `mono`, `lisible`, `petite`, `grande`, `tresgrande`, `rouge`, `orange`, `vert`, `bleu`, `violet`, `surligne`, `souligne`. Ils ne s'appliquent jamais à l'intérieur d'un bloc de code.
+
+## Joindre un fichier (PDF, script)
+
+Cliquez sur **+ Fichier (PDF, script)**, ou glissez le fichier dans la zone de texte. Plutôt que de coller un long script dans le mémo, joignez-le : il s'affiche proprement dans **Fichiers joints**, en bas du mémo.
+
+- Formats : PDF, scripts (`.sh`, `.bash`, `.ps1`, `.bat`, `.py`…) et fichiers texte (`.conf`, `.cfg`, `.ini`, `.yml`, `.json`, `.txt`, `.log`, `.md`…), 10 Mo maximum. Un faux PDF ou un exécutable est refusé.
+- Dans la fiche : **Aperçu** affiche le PDF dans la page, **Voir le contenu** déplie le script avec un bouton Copier, **Télécharger** récupère le fichier.
+- Le texte des scripts et des PDF est **trouvé par la recherche** (un PDF scanné, sans texte, ne l'est pas).
+- Joindre de nouveau un fichier du même nom **remplace** l'ancien dans le mémo.
+- Les fichiers sont chiffrés sur le disque (dossier `fichiers/` des données) et partent dans l'export `.zip`. Les administrateurs les retrouvent dans **Paramètres > Fichiers**, où ils peuvent supprimer ceux qui ne servent plus.
+
 ## Ajouter une image
 
 Trois façons, dans la zone de texte d'un mémo :

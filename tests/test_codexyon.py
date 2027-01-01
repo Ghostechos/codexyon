@@ -456,3 +456,99 @@ def test_sauvegarde_reseau(equipe, partage):
     r = c.post("/api/parametres/sauvegarde/lancer").json()
     assert r["ok"] is False and r["message"]
     assert "sauvegarde_reseau_echec" in [l["action"] for l in c.get("/api/journal").json()["lignes"]]
+
+
+# ------------------------------------------------------------------ nouveautés : fichiers joints, mise en forme, proxy
+def pdf_test(texte):
+    flux = b"BT /F1 16 Tf 30 120 Td (" + texte.encode() + b") Tj ET"
+    objs = [b"<</Type/Catalog/Pages 2 0 R>>", b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
+            b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+            b"<</Length %d>>stream\n" % len(flux) + flux + b"\nendstream", b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"]
+    out = bytearray(b"%PDF-1.4\n"); pos = []
+    for i, o in enumerate(objs, 1): pos.append(len(out)); out += b"%d 0 obj\n" % i + o + b"\nendobj\n"
+    x = len(out); out += b"xref\n0 6\n0000000000 65535 f \n" + b"".join(b"%010d 00000 n \n" % q for q in pos)
+    out += b"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n" % x
+    return bytes(out)
+
+
+def envoyer(c, nom, contenu):
+    return c.post("/api/fichiers", content=contenu, headers={"X-Nom": nom, "Content-Type": "application/octet-stream"})
+
+
+def test_fichiers_joints(equipe):
+    main, c = equipe
+    connecter(c, "cleroy", "Chloe a un bon mot de passe")
+    assert envoyer(c, "a.sh", b"echo").status_code == 403                      # un lecteur ne joint rien
+    c.post("/api/deconnexion"); connecter(c, "bmartin", "Bruno a un bon mot de passe")
+    assert envoyer(c, "outil.exe", b"MZ").status_code == 415
+    assert envoyer(c, "faux.pdf", b"MZ\x00binaire").status_code == 415
+    assert envoyer(c, "binaire.sh", b"\x00\x01\x02").status_code == 415
+    sh = envoyer(c, "deploiement.sh", b"#!/bin/bash\nsudo hostnamectl set-hostname srv-web01\n").json()
+    pdf = envoyer(c, "procedure.pdf", pdf_test("Restauration Kubernetes")).json()
+    assert sh["ok"] and pdf["ok"] and sh["nom"] == "deploiement.sh"
+    # chiffré sur le disque, nom compris dans le contenu
+    brut = (Path(main.CFG["donnees"]) / "fichiers" / (sh["url"].split("/")[-1] + ".enc")).read_bytes()
+    assert b"hostnamectl" not in brut
+    # téléchargement et lecture
+    r = c.get(sh["url"]); assert r.status_code == 200 and b"hostnamectl" in r.content and "attachment" in r.headers["content-disposition"]
+    assert c.get(sh["url"] + "?voir=1").headers["content-type"].startswith("text/plain")
+    r = c.get(pdf["url"] + "?voir=1"); assert r.headers["content-type"] == "application/pdf" and r.headers["x-frame-options"] == "SAMEORIGIN"
+    # le texte des fichiers est cherchable depuis le mémo
+    md = f'Procédure.\n\n[deploiement.sh]({sh["url"]} "1 Ko")\n\n[procedure.pdf]({pdf["url"]} "1 Ko")\n'
+    mid = c.post("/api/memos", json={"titre": "Serveur web", "cat": "methodo", "md": md}).json()["id"]
+    plein = next(f for f in c.get("/api/donnees").json()["fiches"] if f["id"] == mid)["plein"]
+    assert "hostnamectl" in plein and "Kubernetes" in plein
+    # Paramètres > Fichiers : admin seulement, usage, suppression protégée
+    assert c.get("/api/fichiers").status_code == 403
+    c.post("/api/deconnexion"); admin(c)
+    liste = c.get("/api/fichiers").json()["fichiers"]
+    assert {x["nom"] for x in liste} >= {"deploiement.sh", "procedure.pdf"} and all(x["memos"] for x in liste if x["genre"] == "fichier")
+    fid = sh["url"].split("/")[-1]
+    assert c.delete(f"/api/fichiers/{fid}").status_code == 409
+    assert c.delete(f"/api/fichiers/{fid}?force=1").status_code == 200 and c.get(sh["url"]).status_code == 404
+    seul = envoyer(c, "seul.txt", b"note").json()["url"].split("/")[-1]
+    assert c.delete(f"/api/fichiers/{seul}").status_code == 200
+    # export .zip : les fichiers partent avec les mémos
+    import io, zipfile
+    z = zipfile.ZipFile(io.BytesIO(c.get("/api/export").content))
+    assert any(n.endswith("procedure.pdf") for n in z.namelist())
+
+
+def test_mise_en_forme_police_taille(equipe):
+    main, c = equipe
+    connecter(c, "bmartin", "Bruno a un bon mot de passe")
+    md = "{{rouge grande|Attention}} et {{pirate|refusé}} et {{serif|<b>x</b>}}\n\n```bash\necho '{{rouge|pas dans le code}}'\n```\n"
+    r = c.post("/api/memos", json={"titre": "Styles", "cat": "methodo", "md": md, "police": "serif", "taille": "grande"}).json()
+    f = next(x for x in c.get("/api/donnees").json()["fiches"] if x["id"] == r["id"])
+    assert '<span class="t-rouge t-grande">Attention</span>' in f["html"]
+    assert "{{pirate|refusé}}" in f["html"]                                   # style inconnu : laissé tel quel
+    assert "<b>x</b>" not in f["html"]                                         # le HTML reste échappé
+    assert "{{rouge|pas dans le code}}" in f["html"]                           # jamais dans un bloc de code
+    assert f["police"] == "serif" and f["taille"] == "grande"
+    r2 = c.post("/api/memos", json={"titre": "Styles 2", "cat": "methodo", "md": "x", "police": "comic", "taille": "énorme"}).json()
+    f2 = next(x for x in c.get("/api/donnees").json()["fiches"] if x["id"] == r2["id"])
+    assert f2["police"] == "" and f2["taille"] == ""
+
+
+def test_cache_des_donnees(equipe):
+    _, c = equipe
+    admin(c)
+    r = c.get("/api/donnees"); etag = r.headers["etag"]
+    assert c.get("/api/donnees", headers={"If-None-Match": etag}).status_code == 304
+    c.post("/api/memos", json={"titre": "Nouveau", "cat": "methodo", "md": "x"})
+    assert c.get("/api/donnees", headers={"If-None-Match": etag}).status_code == 200
+
+
+def test_adresse_reelle_derriere_un_proxy(tmp_path, monkeypatch):
+    cfg = {"donnees": str(tmp_path / "data"), "fichier_cle": str(tmp_path / "cle"), "proxys_de_confiance": ["192.168.1.50/32"],
+           "reseaux_autorises": ["0.0.0.0/0", "::/0"]}
+    (tmp_path / "config.json").write_text(json.dumps(cfg)); monkeypatch.setenv("CODEX_CONFIG", str(tmp_path / "config.json"))
+    sys.path.insert(0, str(RACINE / "app"))
+    if "main" in sys.modules: del sys.modules["main"]
+    main = importlib.import_module("main")
+    class R:
+        def __init__(s, ip, h): s.client = type("c", (), {"host": ip}); s.headers = h
+    assert main.ip_client(R("192.168.1.50", {"x-forwarded-for": "203.0.113.7"})) == "203.0.113.7"
+    assert main.ip_client(R("192.168.1.50", {"x-forwarded-for": "10.0.0.1, 203.0.113.7"})) == "203.0.113.7"   # début inventé ignoré
+    assert main.ip_client(R("192.168.1.20", {"x-forwarded-for": "1.2.3.4"})) == "192.168.1.20"                # pas un proxy de confiance
+    sys.path.remove(str(RACINE / "app"))

@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 1.1.0 — 2026-12-31
+
+- Barre de mise en forme dans l'éditeur : gras, italique, titres, listes, citation, code, lien (raccourcis `Ctrl + B`, `Ctrl + I`, `Ctrl + K`), et police, taille, couleur, surlignage ou soulignement d'une partie du texte. Seuls des styles connus sont acceptés : le HTML reste désactivé.
+- Police et taille du texte au choix pour chaque mémo.
+- Modèles de mémo : procédure pas à pas, dépannage d'un incident, script documenté, fiche d'un service, page vide.
+- Fichiers joints (PDF, scripts, fichiers de configuration, 10 Mo maximum), chiffrés sur le disque, regroupés en bas du mémo, avec aperçu du PDF et contenu du script repliable. Un même fichier joint deux fois n'apparaît qu'une fois, et joindre un fichier du même nom remplace l'ancien.
+- Le texte des fichiers joints (scripts, et PDF grâce à `pypdf`) est trouvé par la recherche.
+- Paramètres > Fichiers : liste des fichiers joints et des images, mémos qui les utilisent, suppression des fichiers inutilisés. Les fichiers partent aussi dans l'export `.zip`.
+- Navigation : domaine surligné dans le menu, position « Fiche 3 sur 10 », fiche précédente et suivante, autres domaines en bas de page, bouton pour remonter.
+- Plus rapide : la page et les données ne sont plus retéléchargées si rien n'a changé (ETag), polices préchargées.
+- Sécurité : derrière un proxy de confiance, l'adresse du visiteur est lue à droite de `X-Forwarded-For`, où elle ne peut pas être inventée.
+- L'installeur marche aussi après un `su` sans tiret (`useradd` introuvable).
+
 ## 1.0.0 — 2026-12-28
 
 Première version publique.
